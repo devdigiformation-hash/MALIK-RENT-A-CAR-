@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" width="800" height="420">
+  <defs>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#E50920"/>
+      <stop offset="100%" stop-color="#F5F6F8"/>
+    </linearGradient>
+    <radialGradient id="shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="rgba(0,0,0,0.65)"/>
+      <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="400" cy="294" rx="285" ry="22" fill="url(#shadow)"/>
+  <path d="M170,235 L210,175 Q235,150 295,148 L445,148 Q500,150 535,185 L590,202 Q620,210 622,235 L622,260 L165,260 Z" fill="#94A3B8" fill-opacity="0.22" stroke="#94A3B8" stroke-width="3.5"/>
+  <path d="M165,215 Q395,182 635,214" fill="none" stroke="url(#accent)" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="242" cy="262" r="36" fill="#0B0D12" stroke="#CBD5E1" stroke-width="4"/>
+  <circle cx="242" cy="262" r="15" fill="#E50920"/>
+  <circle cx="556" cy="262" r="36" fill="#0B0D12" stroke="#CBD5E1" stroke-width="4"/>
+  <circle cx="556" cy="262" r="15" fill="#E50920"/>
+</svg>

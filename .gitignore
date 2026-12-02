@@ -1,0 +1,33 @@
+# Dependencies & build outputs
+node_modules/
+web/node_modules/
+web/.next/
+web/out/
+web/build/
+.vercel/
+web/.vercel/
+
+# Runtime SQLite & logs
+web/data/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.log
+
+# Local environment secrets
+.env
+.env.local
+.env.*.local
+web/.env
+web/.env.local
+web/.env.*.local
+
+# Raw zip archives & temporary extractions (frames are already organized under web/public/sequences)
+*.zip
+assets/extracted/
+
+# OS & Flutter build artifacts
+.DS_Store
+Thumbs.db
+flutter_app/.dart_tool/
+flutter_app/build/

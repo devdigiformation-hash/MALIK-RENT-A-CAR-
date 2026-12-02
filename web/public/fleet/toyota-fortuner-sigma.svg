@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" width="800" height="420">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="68%">
+      <stop offset="0%" stop-color="#1E2430"/>
+      <stop offset="65%" stop-color="#0F131A"/>
+      <stop offset="100%" stop-color="#080A0F"/>
+    </radialGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#E50920"/>
+      <stop offset="100%" stop-color="#F5F6F8"/>
+    </linearGradient>
+    <linearGradient id="floor" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="rgba(229,9,32,0.18)"/>
+      <stop offset="100%" stop-color="rgba(11,13,18,0)"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="420" fill="url(#bg)"/>
+  <ellipse cx="400" cy="272" rx="285" ry="26" fill="url(#floor)"/>
+  <text x="48" y="64" fill="rgba(245,246,248,0.06)" font-family="system-ui,sans-serif" font-weight="800" font-size="54" letter-spacing="2">MALIK'S FLEET</text>
+  <path d="M130,225 L175,180 L235,125 Q350,118 525,125 L615,172 L660,185 Q675,195 675,228 L675,252 L125,252 Z" fill="#64748B" fill-opacity="0.16" stroke="#64748B" stroke-width="3"/>
+  <path d="M165,205 Q395,172 635,204" fill="none" stroke="url(#accent)" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="242" cy="252" r="36" fill="#0B0D12" stroke="#94A3B8" stroke-width="4"/>
+  <circle cx="242" cy="252" r="16" fill="#E50920" fill-opacity="0.85"/>
+  <circle cx="556" cy="252" r="36" fill="#0B0D12" stroke="#94A3B8" stroke-width="4"/>
+  <circle cx="556" cy="252" r="16" fill="#E50920" fill-opacity="0.85"/>
+  <rect x="44" y="328" width="112" height="24" rx="12" fill="rgba(229,9,32,0.18)" stroke="rgba(229,9,32,0.5)"/>
+  <text x="100" y="344" text-anchor="middle" fill="#F5F6F8" font-family="system-ui,sans-serif" font-size="11" font-weight="700" letter-spacing="1.2">DEMO FLEET</text>
+  <text x="44" y="382" fill="#F5F6F8" font-family="system-ui,sans-serif" font-size="22" font-weight="700">Toyota Fortuner Sigma 4</text>
+  <text x="756" y="382" text-anchor="end" fill="#94A3B8" font-family="system-ui,sans-serif" font-size="14" font-weight="500">7-Seater 4x4 • Diesel</text>
+</svg>

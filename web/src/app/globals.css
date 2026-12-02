@@ -1,0 +1,106 @@
+@import "tailwindcss";
+
+:root {
+  --bg-obsidian: #0b0d12;
+  --bg-charcoal: #14171e;
+  --bg-surface: #1b202a;
+  --brand-red: #e50920;
+  --brand-red-hover: #ff1e36;
+  --ink-white: #f5f6f8;
+  --ink-silver: #a1a8b5;
+  --border-subtle: rgba(245, 246, 248, 0.1);
+}
+
+@theme inline {
+  --color-background: var(--bg-obsidian);
+  --color-foreground: var(--ink-white);
+  --font-sans: var(--font-jakarta);
+  --font-mono: var(--font-mono);
+}
+
+html {
+  background-color: var(--bg-obsidian);
+  color: var(--ink-white);
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background: radial-gradient(
+      circle at 18% 0%,
+      rgba(229, 9, 32, 0.08),
+      transparent 42%
+    ),
+    radial-gradient(
+      circle at 85% 28%,
+      rgba(148, 163, 184, 0.06),
+      transparent 38%
+    ),
+    var(--bg-obsidian);
+  color: var(--ink-white);
+  font-family: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+}
+
+.glass-panel {
+  background: linear-gradient(
+    160deg,
+    rgba(26, 31, 41, 0.78) 0%,
+    rgba(13, 16, 23, 0.86) 100%
+  );
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid rgba(245, 246, 248, 0.14);
+  border-top-color: rgba(255, 255, 255, 0.24);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.09),
+    0 24px 60px -18px rgba(0, 0, 0, 0.75);
+}
+
+.glass-card {
+  background: linear-gradient(
+    150deg,
+    rgba(30, 36, 48, 0.62) 0%,
+    rgba(15, 19, 27, 0.84) 100%
+  );
+  backdrop-filter: blur(16px) saturate(135%);
+  -webkit-backdrop-filter: blur(16px) saturate(135%);
+  border: 1px solid rgba(245, 246, 248, 0.12);
+  border-top-color: rgba(255, 255, 255, 0.2);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.07),
+    0 18px 42px -14px rgba(0, 0, 0, 0.7);
+}
+
+.glass-card-hover {
+  transition:
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.32s ease,
+    box-shadow 0.32s ease;
+}
+
+.glass-card-hover:hover {
+  transform: translateY(-4px);
+  border-color: rgba(229, 9, 32, 0.45);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.14),
+    0 26px 54px -16px rgba(229, 9, 32, 0.25),
+    0 18px 36px -12px rgba(0, 0, 0, 0.85);
+}
+
+.glass-chip {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+}
+
+.red-glow {
+  box-shadow: 0 10px 35px -10px rgba(229, 9, 32, 0.55);
+}
