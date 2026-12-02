@@ -100,10 +100,10 @@ describe("Malik's Rent A Car Core Domain & API Logic", () => {
 
   it("prevents overlapping confirmed reservations on the same vehicle atomically", () => {
     const fleet = listFleet({});
-    expect(fleet.length).toBe(20);
+    expect(fleet.length).toBe(6);
 
     const first = createBookingAtomic({
-      vehicleId: "veh-cultus-vxl-1",
+      vehicleId: "veh-yaris-ativ-1",
       pickupBranchId: "br-lahore-bedian",
       returnBranchId: "br-lahore-bedian",
       pickupAt: "2027-01-10T10:00:00+05:00",
@@ -118,7 +118,7 @@ describe("Malik's Rent A Car Core Domain & API Logic", () => {
     // Overlapping window must throw
     expect(() =>
       createBookingAtomic({
-        vehicleId: "veh-cultus-vxl-1",
+        vehicleId: "veh-yaris-ativ-1",
         pickupBranchId: "br-lahore-bedian",
         returnBranchId: "br-lahore-bedian",
         pickupAt: "2027-01-11T12:00:00+05:00",
@@ -132,7 +132,7 @@ describe("Malik's Rent A Car Core Domain & API Logic", () => {
 
     // Non-overlapping window succeeds
     const later = createBookingAtomic({
-      vehicleId: "veh-cultus-vxl-1",
+      vehicleId: "veh-yaris-ativ-1",
       pickupBranchId: "br-lahore-bedian",
       returnBranchId: "br-lahore-bedian",
       pickupAt: "2027-01-15T10:00:00+05:00",
@@ -167,22 +167,19 @@ describe("Malik's Rent A Car Core Domain & API Logic", () => {
     expect(report.realizedRevenuePkr).toBeGreaterThan(0);
   });
 
-  it("ensures all 20 unique vehicles exist with unique images and only one Suzuki (Cultus)", () => {
+  it("ensures only photographed vehicles are active with unique real photos on disk", () => {
     const fleet = listFleet({});
-    expect(fleet.length).toBe(20);
-    const suzukis = fleet.filter((v) => v.brand.toLowerCase() === "suzuki");
-    expect(suzukis.length).toBe(1);
-    expect(suzukis[0].model).toBe("Cultus");
+    expect(fleet.length).toBe(6);
 
     const pubRoot = path.join(process.cwd(), "public");
     const uniqueImgs = new Set<string>();
     for (const v of fleet) {
-      expect(v.primaryImage).toMatch(/^\/fleet\//);
+      expect(v.primaryImage).toMatch(/^\/fleet\/.*\.jpg$/);
       uniqueImgs.add(v.primaryImage);
       const diskPath = path.join(pubRoot, v.primaryImage.replace(/^\//, ""));
       expect(fs.existsSync(diskPath)).toBe(true);
     }
-    expect(uniqueImgs.size).toBe(20);
+    expect(uniqueImgs.size).toBe(6);
 
     const lc = fleet.find((v) => v.slug === "toyota-land-cruiser");
     expect(lc?.isFeatured).toBe(true);

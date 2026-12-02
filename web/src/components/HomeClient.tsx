@@ -36,10 +36,7 @@ interface HomeClientProps {
 
 const CATEGORIES = [
   "All",
-  "Economy",
-  "Hatchback",
   "Sedan",
-  "Premium Sedan",
   "SUV/4x4",
   "7-Seater/Family",
   "Luxury",
