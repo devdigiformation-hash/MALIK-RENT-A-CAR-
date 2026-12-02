@@ -14,6 +14,7 @@ import {
   UserCheck,
 } from "lucide-react";
 import { formatKarachiDateTime, formatPKR } from "@/lib/config";
+import { VehicleImage } from "./VehicleImage";
 
 interface BookingReceiptClientProps {
   data: {
@@ -129,10 +130,11 @@ export function BookingReceiptClient({
           </h2>
           <div className="flex items-center gap-3.5">
             {Boolean(b.vehicle_image) && (
-              <img
+              <VehicleImage
                 src={String(b.vehicle_image)}
                 alt={`${String(b.brand)} ${String(b.model)}`}
-                className="w-24 h-16 rounded-2xl object-cover border border-white/15 bg-[#0B0D12] shrink-0"
+                aspect="thumb"
+                className="w-28 h-18 rounded-2xl border border-white/15 shrink-0"
               />
             )}
             <div>

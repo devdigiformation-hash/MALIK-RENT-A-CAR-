@@ -356,6 +356,7 @@ export function HomeClient({ vehicles, branches }: HomeClientProps) {
               <VehicleCard
                 key={v.id}
                 index={idx}
+                priorityImage
                 vehicle={v}
                 onBook={(veh) => setSelectedVehicle(veh)}
               />

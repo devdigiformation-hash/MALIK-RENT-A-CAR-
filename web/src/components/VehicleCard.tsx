@@ -15,12 +15,14 @@ import {
 import { formatPKR } from "@/lib/config";
 import type { FleetVehicleItem } from "@/lib/types";
 import { GlassCard } from "./GlassCard";
+import { VehicleImage } from "./VehicleImage";
 
 interface VehicleCardProps {
   vehicle: FleetVehicleItem;
   onBook: (vehicle: FleetVehicleItem) => void;
   viewMode?: "grid" | "list";
   index?: number;
+  priorityImage?: boolean;
 }
 
 export function VehicleCard({
@@ -28,6 +30,7 @@ export function VehicleCard({
   onBook,
   viewMode = "grid",
   index = 0,
+  priorityImage = false,
 }: VehicleCardProps) {
   const driverLabel =
     vehicle.driverPolicy === "both"
@@ -40,7 +43,7 @@ export function VehicleCard({
     <GlassCard
       asArticle
       index={index}
-      className={`group rounded-3xl flex ${
+      className={`group rounded-3xl flex h-full ${
         viewMode === "list" ? "flex-col md:flex-row" : "flex-col"
       }`}
     >
@@ -49,37 +52,38 @@ export function VehicleCard({
           viewMode === "list" ? "flex-col md:flex-row" : "flex-col"
         }`}
       >
-        {/* Real Vehicle Photo with Solo Spotlight Vignette & Glass Overlay */}
+        {/* Complete Uncropped Vehicle Image (object-contain) */}
         <div
-          className={`relative bg-[#0E1118] overflow-hidden ${
+          className={`relative bg-[#0B0D12] overflow-hidden border-b border-white/10 ${
             viewMode === "list"
-              ? "md:w-84 shrink-0 aspect-video md:aspect-auto"
-              : "aspect-[16/10]"
+              ? "md:w-80 shrink-0 md:border-b-0 md:border-r"
+              : "w-full"
           }`}
         >
-          <img
+          <VehicleImage
             src={vehicle.primaryImage}
             alt={`${vehicle.brand} ${vehicle.model} ${vehicle.variant}`}
-            className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.06]"
-            loading="lazy"
+            aspect="card"
+            priority={priorityImage}
+            className="w-full"
+            imgClassName="transition-transform duration-500 ease-out group-hover:scale-[1.02]"
           />
-          {/* Spotlight radial & bottom edge vignette focusing on target vehicle */}
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_48%,rgba(11,13,18,0.86)_100%)]" />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0D1119] via-[#0D1119]/60 to-transparent" />
+
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#0B0D12]/90 via-[#0B0D12]/30 to-transparent" />
 
           <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
             {vehicle.isDemo && (
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-black/70 text-amber-300 border border-amber-400/40 backdrop-blur-md">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-black/75 text-amber-300 border border-amber-400/40 backdrop-blur-md">
                 Demo
               </span>
             )}
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-black/65 text-white/95 border border-white/15 backdrop-blur-md">
+            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-black/70 text-white/95 border border-white/15 backdrop-blur-md">
               {vehicle.bodyType}
             </span>
           </div>
 
-          {/* Floating Glass Price Pill on Photo */}
-          <div className="absolute bottom-3 right-3 px-3.5 py-1.5 rounded-2xl glass-panel text-right transition-transform duration-300 group-hover:-translate-y-0.5">
+          {/* Floating Glass Price Pill */}
+          <div className="absolute bottom-2.5 right-2.5 px-3 py-1 rounded-2xl glass-panel text-right transition-transform duration-300 group-hover:-translate-y-0.5">
             {vehicle.dailyPkr !== null ? (
               <div className="flex items-baseline gap-1">
                 <span className="text-sm font-extrabold text-white">
@@ -95,7 +99,7 @@ export function VehicleCard({
           </div>
 
           {vehicle.availableForDates === false && (
-            <div className="absolute inset-0 bg-black/70 backdrop-blur-[2px] flex items-center justify-center p-4 text-center">
+            <div className="absolute inset-0 bg-black/75 backdrop-blur-[2px] flex items-center justify-center p-4 text-center">
               <span className="px-3 py-1.5 rounded-xl bg-red-950/90 border border-[#E50920]/50 text-xs font-semibold text-red-200">
                 {vehicle.unavailableReason || "Unavailable for selected dates"}
               </span>
@@ -103,39 +107,37 @@ export function VehicleCard({
           )}
         </div>
 
-        {/* Body */}
+        {/* Card Content */}
         <div className="p-5 flex-1 flex flex-col justify-between gap-4">
           <div className="space-y-3">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#E50920]">
-                  {vehicle.brand} • {vehicle.modelYear} • {vehicle.color}
-                </p>
-                <h3 className="text-lg font-bold text-white leading-snug">
-                  {vehicle.brand} {vehicle.model}{" "}
-                  <span className="text-[#A1A8B5] font-medium text-sm">
-                    {vehicle.variant}
-                  </span>
-                </h3>
-              </div>
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#E50920]">
+                {vehicle.brand} • {vehicle.modelYear} • {vehicle.color}
+              </p>
+              <h3 className="text-lg font-bold text-white leading-snug">
+                {vehicle.brand} {vehicle.model}{" "}
+                <span className="text-[#A1A8B5] font-medium text-sm">
+                  {vehicle.variant}
+                </span>
+              </h3>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs text-[#C7CDD8]">
               <div className="glass-chip flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl">
-                <Users className="w-3.5 h-3.5 text-[#E50920]" />
-                <span>{vehicle.seats} Seats</span>
+                <Users className="w-3.5 h-3.5 text-[#E50920] shrink-0" />
+                <span className="truncate">{vehicle.seats} Seats</span>
               </div>
               <div className="glass-chip flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl">
-                <Briefcase className="w-3.5 h-3.5 text-[#E50920]" />
-                <span>{vehicle.bags} Bags</span>
+                <Briefcase className="w-3.5 h-3.5 text-[#E50920] shrink-0" />
+                <span className="truncate">{vehicle.bags} Bags</span>
               </div>
               <div className="glass-chip flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl">
-                <Settings2 className="w-3.5 h-3.5 text-[#E50920]" />
-                <span>{vehicle.transmission}</span>
+                <Settings2 className="w-3.5 h-3.5 text-[#E50920] shrink-0" />
+                <span className="truncate">{vehicle.transmission}</span>
               </div>
               <div className="glass-chip flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl">
-                <Fuel className="w-3.5 h-3.5 text-[#E50920]" />
-                <span>{vehicle.fuel}</span>
+                <Fuel className="w-3.5 h-3.5 text-[#E50920] shrink-0" />
+                <span className="truncate">{vehicle.fuel}</span>
               </div>
             </div>
 

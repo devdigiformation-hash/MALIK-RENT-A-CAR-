@@ -3,6 +3,7 @@ import { Calendar, Car, ChevronRight, Lock } from "lucide-react";
 import { getSessionUser } from "@/lib/auth";
 import { formatKarachiDateTime, formatPKR } from "@/lib/config";
 import { listBookingsForViewer } from "@/lib/queries";
+import { VehicleImage } from "@/components/VehicleImage";
 
 export const dynamic = "force-dynamic";
 
@@ -79,10 +80,11 @@ export default async function MyBookingsPage() {
             >
               <div className="flex items-center gap-4">
                 {Boolean(b.vehicle_image) && (
-                  <img
+                  <VehicleImage
                     src={String(b.vehicle_image)}
                     alt={`${String(b.brand)} ${String(b.model)}`}
-                    className="w-24 h-16 rounded-2xl object-cover border border-white/15 bg-[#0B0D12] shrink-0 hidden sm:block"
+                    aspect="thumb"
+                    className="w-28 h-18 rounded-2xl border border-white/15 shrink-0 hidden sm:flex"
                   />
                 )}
                 <div className="space-y-1.5">

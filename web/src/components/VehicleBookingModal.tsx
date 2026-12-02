@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { formatPKR } from "@/lib/config";
 import type { DriverMode, FleetVehicleItem, PriceQuote } from "@/lib/types";
+import { VehicleImage } from "./VehicleImage";
 
 interface BranchOption {
   id: string;
@@ -380,10 +381,11 @@ export function VehicleBookingModal({
           <div className="lg:col-span-5">
             <div className="glass-card rounded-2xl p-5 space-y-4 sticky top-20">
               <div className="flex items-center gap-3">
-                <img
+                <VehicleImage
                   src={vehicle.primaryImage}
-                  alt={vehicle.model}
-                  className="w-20 h-14 rounded-xl object-cover border border-white/10 bg-black"
+                  alt={`${vehicle.brand} ${vehicle.model}`}
+                  aspect="thumb"
+                  className="w-24 h-16 rounded-xl border border-white/10 shrink-0"
                 />
                 <div>
                   <p className="text-sm font-bold text-white">

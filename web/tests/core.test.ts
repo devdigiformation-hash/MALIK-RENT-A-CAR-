@@ -166,4 +166,18 @@ describe("Malik's Rent A Car Core Domain & API Logic", () => {
     expect(report.totalBookings).toBeGreaterThanOrEqual(4);
     expect(report.realizedRevenuePkr).toBeGreaterThan(0);
   });
+
+  it("ensures every fleet vehicle has an existing public image asset including Land Cruiser and Fortuner", () => {
+    const fleet = listFleet({});
+    expect(fleet.length).toBeGreaterThanOrEqual(16);
+    const pubRoot = path.join(process.cwd(), "public");
+    for (const v of fleet) {
+      expect(v.primaryImage).toMatch(/^\/fleet\//);
+      const diskPath = path.join(pubRoot, v.primaryImage.replace(/^\//, ""));
+      expect(fs.existsSync(diskPath)).toBe(true);
+    }
+    const lc = fleet.find((v) => v.slug === "toyota-land-cruiser");
+    expect(lc?.isFeatured).toBe(true);
+    expect(lc?.primaryImage).toBe("/fleet/toyota-land-cruiser.svg");
+  });
 });

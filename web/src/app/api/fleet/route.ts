@@ -55,6 +55,8 @@ const createVehicleSchema = z.object({
   driverDailyPkr: z.number().int().nonnegative().default(2500),
   securityDepositPkr: z.number().int().nonnegative().default(25000),
   description: z.string().min(10),
+  imageUrl: z.string().min(1).optional(),
+  isFeatured: z.boolean().optional(),
 });
 
 export async function POST(request: Request) {
@@ -83,7 +85,7 @@ export async function POST(request: Request) {
     withImmediateTransaction((tx) => {
       tx.prepare(
         `INSERT INTO vehicle_models (id, tenant_id, slug, brand, model, variant, body_type, seats, bags, transmission, fuel, ac, drivetrain, description, is_featured, is_demo)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, 0, 1)`
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, 1)`
       ).run(
         modelId,
         TENANT_ID,
@@ -97,7 +99,8 @@ export async function POST(request: Request) {
         d.transmission,
         d.fuel,
         d.drivetrain,
-        d.description
+        d.description,
+        d.isFeatured ? 1 : 0
       );
 
       tx.prepare(
@@ -114,10 +117,18 @@ export async function POST(request: Request) {
         d.driverPolicy
       );
 
+      const safeImg =
+        d.imageUrl &&
+        (d.imageUrl.startsWith("/") ||
+          d.imageUrl.startsWith("https://") ||
+          d.imageUrl.startsWith("data:image/"))
+          ? d.imageUrl
+          : "/fleet/fallback-vehicle.svg";
+
       tx.prepare(
         `INSERT INTO vehicle_images (id, tenant_id, model_id, url, alt_text, sort_order, is_primary)
-         VALUES (?, ?, ?, '/fleet/toyota-corolla-altis.svg', ?, 0, 1)`
-      ).run(`img-${modelId}`, TENANT_ID, modelId, `${d.brand} ${d.model} ${d.variant}`);
+         VALUES (?, ?, ?, ?, ?, 0, 1)`
+      ).run(`img-${modelId}`, TENANT_ID, modelId, safeImg, `${d.brand} ${d.model} ${d.variant}`);
 
       tx.prepare(
         `INSERT INTO rates (id, tenant_id, vehicle_id, daily_pkr, weekly_pkr, monthly_pkr, driver_daily_pkr, security_deposit_pkr, extra_km_pkr)

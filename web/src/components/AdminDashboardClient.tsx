@@ -14,14 +14,19 @@ import {
   FileText,
   Inbox,
   LayoutDashboard,
+  Pencil,
   Plus,
   RefreshCw,
   ShieldAlert,
+  Trash2,
+  Upload,
   Users,
   Wrench,
+  X,
 } from "lucide-react";
 import { formatKarachiDateTime, formatPKR } from "@/lib/config";
 import type { AuthUser, FleetVehicleItem } from "@/lib/types";
+import { VehicleImage } from "./VehicleImage";
 
 type AdminTab =
   | "overview"
@@ -62,6 +67,7 @@ export function AdminDashboardClient({
 
   // Add vehicle quick form
   const [showAddCar, setShowAddCar] = useState(false);
+  const [uploadingAdd, setUploadingAdd] = useState(false);
   const [newCar, setNewCar] = useState({
     brand: "Toyota",
     model: "Corolla",
@@ -77,8 +83,32 @@ export function AdminDashboardClient({
     branchId: branches[0]?.id || "br-lahore-bedian",
     driverPolicy: "both",
     dailyPkr: 7800,
+    imageUrl: "/fleet/toyota-corolla-altis.jpg",
+    isFeatured: false,
     description: "Added from Operations Admin (Demo record).",
   });
+
+  // Edit vehicle modal state
+  const [editingVehicle, setEditingVehicle] = useState<FleetVehicleItem | null>(null);
+  const [editForm, setEditForm] = useState({
+    brand: "",
+    model: "",
+    variant: "",
+    modelYear: 2023,
+    bodyType: "Sedan",
+    color: "",
+    registrationNumber: "",
+    driverPolicy: "both" as "with_driver" | "self_drive" | "both",
+    dailyPkr: "" as string,
+    weeklyPkr: "" as string,
+    monthlyPkr: "" as string,
+    dailyMileageKm: 200,
+    status: "active" as "active" | "maintenance" | "inactive",
+    isFeatured: false,
+    imageUrl: "",
+    description: "",
+  });
+  const [uploadingEdit, setUploadingEdit] = useState(false);
 
   // Add maintenance form
   const [newMaint, setNewMaint] = useState({
@@ -178,6 +208,91 @@ export function AdminDashboardClient({
     } else {
       const err = await res.json();
       notify(err.error || "Failed to add vehicle");
+    }
+  }
+
+  async function uploadImageFile(file: File): Promise<string | null> {
+    const fd = new FormData();
+    fd.append("file", file);
+    const res = await fetch("/api/admin/upload", {
+      method: "POST",
+      body: fd,
+    });
+    const out = await res.json();
+    if (!res.ok) {
+      notify(out.error || "Image upload failed");
+      return null;
+    }
+    notify("Image uploaded — save vehicle to apply");
+    return out.url as string;
+  }
+
+  function openEditModal(v: FleetVehicleItem) {
+    setEditingVehicle(v);
+    setEditForm({
+      brand: v.brand,
+      model: v.model,
+      variant: v.variant,
+      modelYear: v.modelYear,
+      bodyType: v.bodyType,
+      color: v.color,
+      registrationNumber: v.registrationNumber || "",
+      driverPolicy: v.driverPolicy,
+      dailyPkr: v.dailyPkr !== null ? String(v.dailyPkr) : "",
+      weeklyPkr: v.weeklyPkr !== null ? String(v.weeklyPkr) : "",
+      monthlyPkr: v.monthlyPkr !== null ? String(v.monthlyPkr) : "",
+      dailyMileageKm: v.dailyMileageKm,
+      status: v.status,
+      isFeatured: v.isFeatured,
+      imageUrl: v.primaryImage,
+      description: v.description,
+    });
+  }
+
+  async function handleSaveEditVehicle(e: React.FormEvent) {
+    e.preventDefault();
+    if (!editingVehicle) return;
+    const res = await fetch(`/api/fleet/${editingVehicle.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        brand: editForm.brand,
+        model: editForm.model,
+        variant: editForm.variant,
+        modelYear: Number(editForm.modelYear),
+        bodyType: editForm.bodyType,
+        color: editForm.color,
+        registrationNumber: editForm.registrationNumber || undefined,
+        driverPolicy: editForm.driverPolicy,
+        dailyPkr: editForm.dailyPkr.trim() === "" ? null : Number(editForm.dailyPkr),
+        weeklyPkr: editForm.weeklyPkr.trim() === "" ? null : Number(editForm.weeklyPkr),
+        monthlyPkr: editForm.monthlyPkr.trim() === "" ? null : Number(editForm.monthlyPkr),
+        dailyMileageKm: Number(editForm.dailyMileageKm),
+        status: editForm.status,
+        isFeatured: editForm.isFeatured,
+        imageUrl: editForm.imageUrl,
+        description: editForm.description,
+      }),
+    });
+    if (res.ok) {
+      notify(`Saved changes for ${editForm.brand} ${editForm.model}`);
+      setEditingVehicle(null);
+      loadAll();
+    } else {
+      const err = await res.json();
+      notify(err.error || "Update failed");
+    }
+  }
+
+  async function handleDeleteVehicle(v: FleetVehicleItem) {
+    if (!confirm(`Remove or archive ${v.brand} ${v.model} (${v.variant})?`)) return;
+    const res = await fetch(`/api/fleet/${v.id}`, { method: "DELETE" });
+    const out = await res.json();
+    if (res.ok) {
+      notify(`${v.brand} ${v.model} ${out.mode}`);
+      loadAll();
+    } else {
+      notify(out.error || "Delete failed");
     }
   }
 
@@ -401,10 +516,11 @@ export function AdminDashboardClient({
                     <td className="p-3.5 text-white">
                       <div className="flex items-center gap-2.5">
                         {Boolean(b.vehicle_image) && (
-                          <img
+                          <VehicleImage
                             src={String(b.vehicle_image)}
                             alt={`${String(b.brand)} ${String(b.model)}`}
-                            className="w-12 h-8 rounded-lg object-cover border border-white/10 bg-[#0B0D12] shrink-0"
+                            aspect="thumb"
+                            className="w-14 h-9 rounded-lg border border-white/10 shrink-0"
                           />
                         )}
                         <div>
@@ -539,65 +655,102 @@ export function AdminDashboardClient({
           {showAddCar && isManagerOrOwner && (
             <form
               onSubmit={handleAddVehicle}
-              className="glass-panel rounded-3xl p-5 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs"
+              className="glass-panel rounded-3xl p-5 space-y-4 text-xs"
             >
-              <input
-                required
-                placeholder="Brand"
-                value={newCar.brand}
-                onChange={(e) => setNewCar({ ...newCar, brand: e.target.value })}
-                className="px-3 py-2 rounded-xl bg-[#0B0D12] border border-white/15 text-white"
-              />
-              <input
-                required
-                placeholder="Model"
-                value={newCar.model}
-                onChange={(e) => setNewCar({ ...newCar, model: e.target.value })}
-                className="px-3 py-2 rounded-xl bg-[#0B0D12] border border-white/15 text-white"
-              />
-              <input
-                required
-                placeholder="Variant"
-                value={newCar.variant}
-                onChange={(e) => setNewCar({ ...newCar, variant: e.target.value })}
-                className="px-3 py-2 rounded-xl bg-[#0B0D12] border border-white/15 text-white"
-              />
-              <input
-                required
-                placeholder="Registration (private)"
-                value={newCar.registrationNumber}
-                onChange={(e) =>
-                  setNewCar({ ...newCar, registrationNumber: e.target.value })
-                }
-                className="px-3 py-2 rounded-xl bg-[#0B0D12] border border-white/15 text-white"
-              />
-              <input
-                type="number"
-                required
-                placeholder="Daily PKR"
-                value={newCar.dailyPkr}
-                onChange={(e) =>
-                  setNewCar({ ...newCar, dailyPkr: Number(e.target.value) })
-                }
-                className="px-3 py-2 rounded-xl bg-[#0B0D12] border border-white/15 text-white"
-              />
-              <select
-                value={newCar.branchId}
-                onChange={(e) => setNewCar({ ...newCar, branchId: e.target.value })}
-                className="px-3 py-2 rounded-xl bg-[#0B0D12] border border-white/15 text-white"
-              >
-                {branches.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.name}
-                  </option>
-                ))}
-              </select>
-              <button
-                type="submit"
-                className="col-span-2 py-2 rounded-xl bg-[#E50920] text-white font-semibold"
-              >
-                Save Vehicle to Catalog
-              </button>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <input
+                  required
+                  placeholder="Brand"
+                  value={newCar.brand}
+                  onChange={(e) => setNewCar({ ...newCar, brand: e.target.value })}
+                  className="px-3 py-2 rounded-xl bg-[#0B0D12] border border-white/15 text-white"
+                />
+                <input
+                  required
+                  placeholder="Model"
+                  value={newCar.model}
+                  onChange={(e) => setNewCar({ ...newCar, model: e.target.value })}
+                  className="px-3 py-2 rounded-xl bg-[#0B0D12] border border-white/15 text-white"
+                />
+                <input
+                  required
+                  placeholder="Variant"
+                  value={newCar.variant}
+                  onChange={(e) => setNewCar({ ...newCar, variant: e.target.value })}
+                  className="px-3 py-2 rounded-xl bg-[#0B0D12] border border-white/15 text-white"
+                />
+                <input
+                  required
+                  placeholder="Registration (private)"
+                  value={newCar.registrationNumber}
+                  onChange={(e) =>
+                    setNewCar({ ...newCar, registrationNumber: e.target.value })
+                  }
+                  className="px-3 py-2 rounded-xl bg-[#0B0D12] border border-white/15 text-white"
+                />
+                <input
+                  type="number"
+                  required
+                  placeholder="Daily PKR"
+                  value={newCar.dailyPkr}
+                  onChange={(e) =>
+                    setNewCar({ ...newCar, dailyPkr: Number(e.target.value) })
+                  }
+                  className="px-3 py-2 rounded-xl bg-[#0B0D12] border border-white/15 text-white"
+                />
+                <select
+                  value={newCar.branchId}
+                  onChange={(e) => setNewCar({ ...newCar, branchId: e.target.value })}
+                  className="px-3 py-2 rounded-xl bg-[#0B0D12] border border-white/15 text-white"
+                >
+                  {branches.map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {b.name}
+                    </option>
+                  ))}
+                </select>
+                <input
+                  placeholder="Image URL (/fleet/... or https://...)"
+                  value={newCar.imageUrl}
+                  onChange={(e) => setNewCar({ ...newCar, imageUrl: e.target.value })}
+                  className="px-3 py-2 rounded-xl bg-[#0B0D12] border border-white/15 text-white col-span-2"
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/10">
+                <div className="flex items-center gap-3">
+                  <VehicleImage
+                    src={newCar.imageUrl}
+                    alt="Preview"
+                    aspect="thumb"
+                    className="w-20 h-12 rounded-xl border border-white/15"
+                  />
+                  <label className="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white cursor-pointer inline-flex items-center gap-1.5">
+                    <Upload className="w-3.5 h-3.5 text-[#E50920]" />
+                    <span>{uploadingAdd ? "Uploading..." : "Upload Image"}</span>
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      className="hidden"
+                      onChange={async (e) => {
+                        const f = e.target.files?.[0];
+                        if (!f) return;
+                        setUploadingAdd(true);
+                        const url = await uploadImageFile(f);
+                        if (url) setNewCar((prev) => ({ ...prev, imageUrl: url }));
+                        setUploadingAdd(false);
+                      }}
+                    />
+                  </label>
+                </div>
+
+                <button
+                  type="submit"
+                  className="px-5 py-2.5 rounded-xl bg-[#E50920] text-white font-semibold"
+                >
+                  Save Vehicle to Catalog
+                </button>
+              </div>
             </form>
           )}
 
@@ -611,7 +764,7 @@ export function AdminDashboardClient({
                     <th className="p-3.5">Branch</th>
                     <th className="p-3.5">Daily PKR</th>
                     <th className="p-3.5">Status</th>
-                    {isManagerOrOwner && <th className="p-3.5">Toggle</th>}
+                    {isManagerOrOwner && <th className="p-3.5">Actions</th>}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/10">
@@ -619,10 +772,11 @@ export function AdminDashboardClient({
                     <tr key={v.id}>
                       <td className="p-3.5 text-white font-semibold">
                         <div className="flex items-center gap-3">
-                          <img
+                          <VehicleImage
                             src={v.primaryImage}
                             alt={`${v.brand} ${v.model}`}
-                            className="w-14 h-9 rounded-lg object-cover border border-white/10 bg-[#0B0D12] shrink-0"
+                            aspect="thumb"
+                            className="w-16 h-10 rounded-lg border border-white/10 shrink-0"
                           />
                           <span>
                             {v.brand} {v.model} {v.variant} ({v.modelYear})
@@ -647,13 +801,30 @@ export function AdminDashboardClient({
                       </td>
                       {isManagerOrOwner && (
                         <td className="p-3.5">
-                          <button
-                            type="button"
-                            onClick={() => toggleVehicleStatus(v)}
-                            className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white"
-                          >
-                            {v.status === "active" ? "Mark Maintenance" : "Activate"}
-                          </button>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => openEditModal(v)}
+                              className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white inline-flex items-center gap-1"
+                            >
+                              <Pencil className="w-3 h-3" /> Edit
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => toggleVehicleStatus(v)}
+                              className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/15 text-[#A1A8B5] hover:text-white"
+                            >
+                              {v.status === "active" ? "Maint." : "Activate"}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteVehicle(v)}
+                              className="px-2 py-1 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-300"
+                              aria-label={`Delete ${v.brand} ${v.model}`}
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
                         </td>
                       )}
                     </tr>
@@ -985,6 +1156,191 @@ export function AdminDashboardClient({
               </span>
             </div>
           ))}
+        </div>
+      )}
+
+      {/* EDIT VEHICLE MODAL */}
+      {editingVehicle && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Edit Vehicle"
+        >
+          <form
+            onSubmit={handleSaveEditVehicle}
+            className="w-full max-w-2xl max-h-[90vh] overflow-y-auto glass-panel rounded-3xl p-6 space-y-4 text-xs"
+          >
+            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+              <h2 className="text-lg font-bold text-white">
+                Edit Vehicle: {editingVehicle.brand} {editingVehicle.model}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setEditingVehicle(null)}
+                className="p-2 rounded-xl bg-white/5 text-white"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="flex flex-col sm:flex-row items-center gap-4 p-3 rounded-2xl bg-[#0B0D12] border border-white/10">
+              <VehicleImage
+                src={editForm.imageUrl}
+                alt="Vehicle Preview"
+                aspect="thumb"
+                className="w-36 h-22 rounded-xl border border-white/10 shrink-0"
+              />
+              <div className="flex-1 w-full space-y-2">
+                <input
+                  value={editForm.imageUrl}
+                  onChange={(e) => setEditForm({ ...editForm, imageUrl: e.target.value })}
+                  placeholder="Image URL (/fleet/... or https://...)"
+                  className="w-full px-3 py-2 rounded-xl bg-[#14171E] border border-white/15 text-white"
+                />
+                <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-white cursor-pointer">
+                  <Upload className="w-3.5 h-3.5 text-[#E50920]" />
+                  <span>{uploadingEdit ? "Uploading..." : "Upload Replacement Photo (JPG/PNG/WebP)"}</span>
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    className="hidden"
+                    onChange={async (e) => {
+                      const f = e.target.files?.[0];
+                      if (!f) return;
+                      setUploadingEdit(true);
+                      const url = await uploadImageFile(f);
+                      if (url) setEditForm((prev) => ({ ...prev, imageUrl: url }));
+                      setUploadingEdit(false);
+                    }}
+                  />
+                </label>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <label className="space-y-1">
+                <span className="text-[#A1A8B5]">Brand</span>
+                <input
+                  required
+                  value={editForm.brand}
+                  onChange={(e) => setEditForm({ ...editForm, brand: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl bg-[#0B0D12] border border-white/15 text-white"
+                />
+              </label>
+              <label className="space-y-1">
+                <span className="text-[#A1A8B5]">Model</span>
+                <input
+                  required
+                  value={editForm.model}
+                  onChange={(e) => setEditForm({ ...editForm, model: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl bg-[#0B0D12] border border-white/15 text-white"
+                />
+              </label>
+              <label className="space-y-1">
+                <span className="text-[#A1A8B5]">Variant</span>
+                <input
+                  required
+                  value={editForm.variant}
+                  onChange={(e) => setEditForm({ ...editForm, variant: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl bg-[#0B0D12] border border-white/15 text-white"
+                />
+              </label>
+              <label className="space-y-1">
+                <span className="text-[#A1A8B5]">Daily PKR (empty = Quote)</span>
+                <input
+                  type="number"
+                  value={editForm.dailyPkr}
+                  onChange={(e) => setEditForm({ ...editForm, dailyPkr: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl bg-[#0B0D12] border border-white/15 text-white"
+                />
+              </label>
+              <label className="space-y-1">
+                <span className="text-[#A1A8B5]">Weekly PKR</span>
+                <input
+                  type="number"
+                  value={editForm.weeklyPkr}
+                  onChange={(e) => setEditForm({ ...editForm, weeklyPkr: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl bg-[#0B0D12] border border-white/15 text-white"
+                />
+              </label>
+              <label className="space-y-1">
+                <span className="text-[#A1A8B5]">Monthly PKR</span>
+                <input
+                  type="number"
+                  value={editForm.monthlyPkr}
+                  onChange={(e) => setEditForm({ ...editForm, monthlyPkr: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl bg-[#0B0D12] border border-white/15 text-white"
+                />
+              </label>
+              <label className="space-y-1">
+                <span className="text-[#A1A8B5]">Driver Policy</span>
+                <select
+                  value={editForm.driverPolicy}
+                  onChange={(e) =>
+                    setEditForm({
+                      ...editForm,
+                      driverPolicy: e.target.value as "with_driver" | "self_drive" | "both",
+                    })
+                  }
+                  className="w-full px-3 py-2 rounded-xl bg-[#0B0D12] border border-white/15 text-white"
+                >
+                  <option value="both">Both</option>
+                  <option value="with_driver">With Driver</option>
+                  <option value="self_drive">Self-Drive</option>
+                </select>
+              </label>
+              <label className="space-y-1">
+                <span className="text-[#A1A8B5]">Status</span>
+                <select
+                  value={editForm.status}
+                  onChange={(e) =>
+                    setEditForm({
+                      ...editForm,
+                      status: e.target.value as "active" | "maintenance" | "inactive",
+                    })
+                  }
+                  className="w-full px-3 py-2 rounded-xl bg-[#0B0D12] border border-white/15 text-white"
+                >
+                  <option value="active">Active</option>
+                  <option value="maintenance">Maintenance</option>
+                  <option value="inactive">Inactive</option>
+                </select>
+              </label>
+              <label className="flex items-center gap-2 pt-5 cursor-pointer text-white">
+                <input
+                  type="checkbox"
+                  checked={editForm.isFeatured}
+                  onChange={(e) => setEditForm({ ...editForm, isFeatured: e.target.checked })}
+                  className="accent-[#E50920]"
+                />
+                <span>Featured on Home</span>
+              </label>
+            </div>
+
+            <textarea
+              rows={2}
+              value={editForm.description}
+              onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
+              className="w-full px-3 py-2 rounded-xl bg-[#0B0D12] border border-white/15 text-white"
+            />
+
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setEditingVehicle(null)}
+                className="px-4 py-2 rounded-xl bg-white/5 text-white"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-5 py-2 rounded-xl bg-[#E50920] text-white font-semibold"
+              >
+                Save Vehicle Changes
+              </button>
+            </div>
+          </form>
         </div>
       )}
     </div>

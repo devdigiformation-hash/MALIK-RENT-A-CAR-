@@ -620,6 +620,7 @@ export function ensureSeeded(): void {
         branchId: "br-lahore-bedian",
         image: "/fleet/toyota-fortuner-sigma.jpg",
         extraImages: [
+          { url: "/fleet/toyota-fortuner-dha.jpg", alt: "2023 Black Toyota Fortuner Sigma 4 full 3/4 view on DHA Lahore boulevard (Demo visual)" },
           { url: "/sequences/video-01/frame-001.jpg", alt: "Black Toyota Fortuner in Malik’s Rent A Car showroom lineup (Demo visual)" },
         ],
         desc: "7-seater 4×4 diesel SUV commanding corporate roadshows, family weddings, and high-altitude northern expeditions.",
