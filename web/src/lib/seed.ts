@@ -88,10 +88,8 @@ const FLEET_20: FleetSeedItem[] = [
     mileageKm: 260,
     featured: 1,
     branchId: "br-lahore-bedian",
-    image: "/fleet/toyota-fortuner-dha.jpg",
-    extraImages: [
-      { url: "/fleet/toyota-fortuner-sigma.jpg", alt: "Toyota Fortuner parked in Malik’s Rent A Car showroom lineup (Demo visual)" },
-    ],
+    image: "/fleet/toyota-fortuner-sigma.jpg",
+    extraImages: [],
     desc: "New-generation 7-seater 4×4 diesel SUV commanding corporate roadshows, family weddings, and high-altitude northern expeditions.",
   },
   {
@@ -755,6 +753,10 @@ export function ensureSeeded(): void {
       .get() as { cnt: number };
     if (activeCount.cnt !== 20 || hasLexus.cnt === 0) {
       syncCatalog20(db);
+    } else {
+      db.prepare(
+        "UPDATE vehicle_images SET url = '/fleet/toyota-fortuner-sigma.jpg' WHERE model_id = 'mdl-fortuner-sigma' AND is_primary = 1"
+      ).run();
     }
     return;
   }
