@@ -10,7 +10,7 @@ const SERVICES = [
   {
     icon: UserCheck,
     title: "Chauffeur-Driven Executive & VIP Protocol",
-    desc: "Uniformed drivers experienced with Lahore routes, M2 Motorway, Islamabad, and corporate/wedding protocol in Land Cruiser LC300, Audi A6, Mercedes-Benz E-Class, and Corolla Grande.",
+    desc: "Uniformed drivers experienced with Lahore routes, M2 Motorway, Islamabad, and corporate/wedding protocol in Land Cruiser LC300, BMW 4 Series Gran Coupe, Audi A6, Mercedes-Benz E-Class, and Corolla Grande.",
   },
   {
     icon: ShieldCheck,
@@ -20,7 +20,7 @@ const SERVICES = [
   {
     icon: Building2,
     title: "Corporate, Wedding & Executive Saloons",
-    desc: "Dedicated multi-vehicle and prestige quotes featuring Audi A6 Quattro, Mercedes-Benz E-Class, and Land Cruiser LC300 for delegations and formal events.",
+    desc: "Dedicated multi-vehicle and prestige quotes featuring BMW 4 Series Gran Coupe, Audi A6 Quattro, Mercedes-Benz E-Class, and Land Cruiser LC300 for delegations and formal events.",
   },
   {
     icon: Compass,

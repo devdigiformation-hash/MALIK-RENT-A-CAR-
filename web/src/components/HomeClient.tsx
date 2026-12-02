@@ -89,7 +89,7 @@ export function HomeClient({ vehicles, branches }: HomeClientProps) {
       const bReal = b.primaryImage.endsWith(".jpg") ? 1 : 0;
       return bReal - aReal;
     });
-    return list.slice(0, 9);
+    return list.slice(0, 12);
   }, [vehicles, activeCategory]);
 
   function handleSearchSubmit(e: React.FormEvent) {
@@ -385,7 +385,7 @@ export function HomeClient({ vehicles, branches }: HomeClientProps) {
           {
             label: "Chauffeur or Self-Drive Filters",
             detail:
-              "Pick professional uniformed drivers for Land Cruiser LC300, Audi A6, Mercedes-Benz E-Class, Fortuner, and Hilux Vigo, or verified self-drive on Corolla Grande & Yaris.",
+              "Pick professional uniformed drivers for Land Cruiser LC300, BMW 4 Series Gran Coupe, Audi A6, Mercedes-Benz E-Class, Fortuner, and Hilux Vigo, or verified self-drive on Corolla Grande & Yaris.",
           },
         ]}
         ctaLabel="Compare Fleet & Rates"
