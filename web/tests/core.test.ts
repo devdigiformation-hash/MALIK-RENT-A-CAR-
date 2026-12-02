@@ -100,7 +100,7 @@ describe("Malik's Rent A Car Core Domain & API Logic", () => {
 
   it("prevents overlapping confirmed reservations on the same vehicle atomically", () => {
     const fleet = listFleet({});
-    expect(fleet.length).toBe(6);
+    expect(fleet.length).toBe(8);
 
     const first = createBookingAtomic({
       vehicleId: "veh-yaris-ativ-1",
@@ -169,7 +169,7 @@ describe("Malik's Rent A Car Core Domain & API Logic", () => {
 
   it("ensures only photographed vehicles are active with unique real photos on disk", () => {
     const fleet = listFleet({});
-    expect(fleet.length).toBe(6);
+    expect(fleet.length).toBe(8);
 
     const pubRoot = path.join(process.cwd(), "public");
     const uniqueImgs = new Set<string>();
@@ -179,7 +179,7 @@ describe("Malik's Rent A Car Core Domain & API Logic", () => {
       const diskPath = path.join(pubRoot, v.primaryImage.replace(/^\//, ""));
       expect(fs.existsSync(diskPath)).toBe(true);
     }
-    expect(uniqueImgs.size).toBe(6);
+    expect(uniqueImgs.size).toBe(8);
 
     const lc = fleet.find((v) => v.slug === "toyota-land-cruiser");
     expect(lc?.isFeatured).toBe(true);
@@ -188,5 +188,14 @@ describe("Malik's Rent A Car Core Domain & API Logic", () => {
     const vigo = fleet.find((v) => v.slug === "toyota-hilux-vigo");
     expect(vigo?.isFeatured).toBe(true);
     expect(vigo?.primaryImage).toBe("/fleet/toyota-hilux-vigo.jpg");
+
+    const audi = fleet.find((v) => v.slug === "audi-a6");
+    expect(audi?.isFeatured).toBe(true);
+    expect(audi?.primaryImage).toBe("/fleet/audi-a6.jpg");
+
+    const merc = fleet.find((v) => v.slug === "mercedes-e-class");
+    expect(merc?.isFeatured).toBe(true);
+    expect(merc?.modelYear).toBe(2017);
+    expect(merc?.primaryImage).toBe("/fleet/mercedes-e-class.jpg");
   });
 });

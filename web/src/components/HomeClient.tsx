@@ -81,7 +81,7 @@ export function HomeClient({ vehicles, branches }: HomeClientProps) {
         list = list.filter((v) => v.bodyType.toLowerCase() === cat);
       }
     }
-    // Prioritize explicitly featured showcase vehicles (Corolla, BMW, Fortuner, Hilux Revo, Vigo, Land Cruiser)
+    // Prioritize explicitly featured showcase vehicles and show all photographed lineup cars on Home
     list.sort((a, b) => {
       const featDiff = Number(b.isFeatured) - Number(a.isFeatured);
       if (featDiff !== 0) return featDiff;
@@ -89,7 +89,7 @@ export function HomeClient({ vehicles, branches }: HomeClientProps) {
       const bReal = b.primaryImage.endsWith(".jpg") ? 1 : 0;
       return bReal - aReal;
     });
-    return list.slice(0, 6);
+    return list.slice(0, 9);
   }, [vehicles, activeCategory]);
 
   function handleSearchSubmit(e: React.FormEvent) {
@@ -385,7 +385,7 @@ export function HomeClient({ vehicles, branches }: HomeClientProps) {
           {
             label: "Chauffeur or Self-Drive Filters",
             detail:
-              "Pick professional uniformed drivers for corporate & intercity travel, or verified self-drive on eligible sedans and hatchbacks.",
+              "Pick professional uniformed drivers for Land Cruiser LC300, Audi A6, Mercedes-Benz E-Class, Fortuner, and Hilux Vigo, or verified self-drive on Corolla Grande & Yaris.",
           },
         ]}
         ctaLabel="Compare Fleet & Rates"

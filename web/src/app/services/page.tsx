@@ -9,23 +9,23 @@ const SERVICES = [
   },
   {
     icon: UserCheck,
-    title: "Chauffeur-Driven Executive Travel",
-    desc: "Uniformed male drivers experienced with Lahore city routes, M2 Motorway, Islamabad, and protocol assignments.",
+    title: "Chauffeur-Driven Executive & VIP Protocol",
+    desc: "Uniformed drivers experienced with Lahore routes, M2 Motorway, Islamabad, and corporate/wedding protocol in Land Cruiser LC300, Audi A6, Mercedes-Benz E-Class, and Corolla Grande.",
   },
   {
     icon: ShieldCheck,
-    title: "Self-Drive (Eligible Models Only)",
-    desc: "Available on approved hatchbacks and sedans subject to valid Pakistani driving license, CNIC verification, and refundable security deposit.",
+    title: "Self-Drive (Eligible Sedans Only)",
+    desc: "Available on approved sedans such as Toyota Corolla Altis Grande and Toyota Yaris ATIV X subject to valid Pakistani driving license, CNIC verification, and refundable security deposit.",
   },
   {
     icon: Building2,
-    title: "Corporate & Multi-Car Leasing",
-    desc: "Dedicated multi-vehicle quotes for executive delegations, project sites, and recurring office transport.",
+    title: "Corporate, Wedding & Executive Saloons",
+    desc: "Dedicated multi-vehicle and prestige quotes featuring Audi A6 Quattro, Mercedes-Benz E-Class, and Land Cruiser LC300 for delegations and formal events.",
   },
   {
     icon: Compass,
-    title: "Northern & Intercity Tour Packages",
-    desc: "4×4 SUVs and double-cabin pickups (Fortuner, Hilux Revo, Land Cruiser) prepared for Murree, Swat, Hunza, and Skardu itineraries.",
+    title: "Northern & Intercity 4×4 Expeditions",
+    desc: "4×4 SUVs and double-cabin pickups (Land Cruiser LC300, Fortuner Sigma 4, Hilux Revo, Hilux Vigo 4×4) prepared for Murree, Swat, Hunza, and Skardu itineraries.",
   },
   {
     icon: Plane,

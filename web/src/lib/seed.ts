@@ -40,7 +40,7 @@ const FLEET_20: FleetSeedItem[] = [
     slug: "toyota-land-cruiser",
     brand: "Toyota",
     model: "Land Cruiser",
-    variant: "ZX 300 Series 4×4",
+    variant: "LC300 ZX 4×4",
     year: 2024,
     bodyType: "Luxury",
     seats: 7,
@@ -61,7 +61,7 @@ const FLEET_20: FleetSeedItem[] = [
     branchId: "br-lahore-bedian",
     image: "/fleet/toyota-land-cruiser.jpg",
     extraImages: [],
-    desc: "Flagship executive 4×4 protocol SUV available with senior uniformed chauffeur for VIP delegations, weddings, and corporate itineraries.",
+    desc: "Flagship black Toyota Land Cruiser LC300 4×4 parked outside Malik’s Rent A Car office—available with senior uniformed chauffeur for VIP delegations, weddings, and corporate itineraries.",
   },
   {
     modelId: "mdl-fortuner-sigma",
@@ -210,6 +210,64 @@ const FLEET_20: FleetSeedItem[] = [
     extraImages: [],
     desc: "Comfortable compact sedan balancing fuel economy and generous trunk space for airport pickups and family visits.",
   },
+  {
+    modelId: "mdl-audi-a6",
+    vehicleId: "veh-audi-a6-1",
+    slug: "audi-a6",
+    brand: "Audi",
+    model: "A6",
+    variant: "Quattro Business Saloon",
+    year: 2022,
+    bodyType: "Luxury",
+    seats: 5,
+    bags: 3,
+    transmission: "Automatic",
+    fuel: "Petrol",
+    drivetrain: "AWD",
+    color: "Mythos Black",
+    reg: "LET-5060 (DEMO)",
+    driverPolicy: "with_driver",
+    dailyPkr: null,
+    weeklyPkr: null,
+    monthlyPkr: null,
+    driverDailyPkr: 5000,
+    depositPkr: 95000,
+    mileageKm: 180,
+    featured: 1,
+    branchId: "br-lahore-dha",
+    image: "/fleet/audi-a6.jpg",
+    extraImages: [],
+    desc: "Black Audi A6 Quattro executive saloon parked outside Malik’s Rent A Car office—tailored for formal events, VIP delegations, and executive receptions.",
+  },
+  {
+    modelId: "mdl-mercedes-e-class",
+    vehicleId: "veh-mercedes-e-class-1",
+    slug: "mercedes-e-class",
+    brand: "Mercedes-Benz",
+    model: "E-Class",
+    variant: "E200 AMG Line",
+    year: 2017,
+    bodyType: "Luxury",
+    seats: 5,
+    bags: 3,
+    transmission: "Automatic",
+    fuel: "Petrol",
+    drivetrain: "RWD",
+    color: "Obsidian Black",
+    reg: "LES-2017 (DEMO)",
+    driverPolicy: "with_driver",
+    dailyPkr: null,
+    weeklyPkr: null,
+    monthlyPkr: null,
+    driverDailyPkr: 5000,
+    depositPkr: 100000,
+    mileageKm: 180,
+    featured: 1,
+    branchId: "br-lahore-dha",
+    image: "/fleet/mercedes-e-class.jpg",
+    extraImages: [],
+    desc: "Black 2017 Mercedes-Benz E-Class AMG Line parked outside Malik’s Rent A Car office—available with senior uniformed chauffeur for executive & wedding protocol.",
+  },
 ];
 
 function syncCatalog20(db: ReturnType<typeof getDb>) {
@@ -338,7 +396,13 @@ export function ensureSeeded(): void {
     .get(TENANT_ID) as { cnt: number };
 
   if (existing && existing.cnt > 0) {
-    // Deactivate any legacy seeded cars that lack real photos without breaking admin-added cars or historical FKs
+    // Keep all seeded photographed cars active and deactivate any legacy unphotographed (.svg) cars
+    const expectedIds = FLEET_20.map((f) => `'${f.vehicleId}'`).join(",");
+    const activeSeeded = db
+      .prepare(
+        `SELECT COUNT(*) as cnt FROM fleet_vehicles WHERE tenant_id = ? AND status != 'inactive' AND id IN (${expectedIds})`
+      )
+      .get(TENANT_ID) as { cnt: number };
     const unphotographedActive = db
       .prepare(
         `SELECT COUNT(*) as cnt
@@ -349,7 +413,7 @@ export function ensureSeeded(): void {
            AND (vi.url IS NULL OR vi.url LIKE '%.svg')`
       )
       .get(TENANT_ID) as { cnt: number };
-    if (unphotographedActive.cnt > 0) {
+    if (activeSeeded.cnt < FLEET_20.length || unphotographedActive.cnt > 0) {
       syncCatalog20(db);
     } else {
       db.prepare(
