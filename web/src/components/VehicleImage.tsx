@@ -78,9 +78,7 @@ export function VehicleImage({
             setLoaded(true);
           }
         }}
-        className={`w-full h-full object-contain object-center select-none transition-opacity duration-300 ${pad} ${
-          loaded ? "opacity-100" : "opacity-0"
-        } ${imgClassName}`}
+        className={`relative z-10 w-full h-full object-contain object-center select-none transition-transform duration-300 ${pad} ${imgClassName}`}
       />
     </div>
   );

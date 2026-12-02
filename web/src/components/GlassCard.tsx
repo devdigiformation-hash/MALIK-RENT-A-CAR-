@@ -41,14 +41,6 @@ export function GlassCard({
       ref={ref}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      initial={{ opacity: 0, y: 24, scale: 0.98 }}
-      whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      viewport={{ once: true, amount: 0.12 }}
-      transition={{
-        duration: 0.55,
-        delay: Math.min(index, 6) * 0.06,
-        ease: [0.22, 1, 0.36, 1],
-      }}
       whileHover={
         hoverable
           ? {
