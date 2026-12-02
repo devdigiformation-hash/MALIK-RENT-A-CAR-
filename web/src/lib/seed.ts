@@ -3,6 +3,742 @@ import { getDb, withImmediateTransaction } from "./db";
 
 const TENANT_ID = "tenant-maliks-lahore";
 
+interface FleetSeedItem {
+  modelId: string;
+  vehicleId: string;
+  slug: string;
+  brand: string;
+  model: string;
+  variant: string;
+  year: number;
+  bodyType: string;
+  seats: number;
+  bags: number;
+  transmission: string;
+  fuel: string;
+  drivetrain: string;
+  color: string;
+  reg: string;
+  driverPolicy: "with_driver" | "self_drive" | "both";
+  dailyPkr: number | null;
+  weeklyPkr: number | null;
+  monthlyPkr: number | null;
+  driverDailyPkr: number;
+  depositPkr: number;
+  mileageKm: number;
+  featured: number;
+  branchId: string;
+  image: string;
+  extraImages: { url: string; alt: string }[];
+  desc: string;
+}
+
+const FLEET_20: FleetSeedItem[] = [
+  {
+    modelId: "mdl-land-cruiser",
+    vehicleId: "veh-land-cruiser-1",
+    slug: "toyota-land-cruiser",
+    brand: "Toyota",
+    model: "Land Cruiser",
+    variant: "ZX 300 Series 4×4",
+    year: 2024,
+    bodyType: "Luxury",
+    seats: 7,
+    bags: 6,
+    transmission: "Automatic",
+    fuel: "Petrol",
+    drivetrain: "4x4",
+    color: "Pearl White",
+    reg: "LEC-0099 (DEMO)",
+    driverPolicy: "with_driver",
+    dailyPkr: 52000,
+    weeklyPkr: 335000,
+    monthlyPkr: null,
+    driverDailyPkr: 4500,
+    depositPkr: 120000,
+    mileageKm: 220,
+    featured: 1,
+    branchId: "br-lahore-bedian",
+    image: "/fleet/toyota-land-cruiser.svg",
+    extraImages: [],
+    desc: "Flagship executive 4×4 protocol SUV available with senior uniformed chauffeur for VIP delegations, weddings, and corporate itineraries.",
+  },
+  {
+    modelId: "mdl-fortuner-sigma",
+    vehicleId: "veh-fortuner-sigma-1",
+    slug: "toyota-fortuner",
+    brand: "Toyota",
+    model: "Fortuner",
+    variant: "Sigma 4 (2.8L 4×4)",
+    year: 2024,
+    bodyType: "7-Seater/Family",
+    seats: 7,
+    bags: 5,
+    transmission: "Automatic",
+    fuel: "Diesel",
+    drivetrain: "4x4",
+    color: "Attitude Black",
+    reg: "LSA-1616 (DEMO)",
+    driverPolicy: "with_driver",
+    dailyPkr: 24000,
+    weeklyPkr: 155000,
+    monthlyPkr: 560000,
+    driverDailyPkr: 3500,
+    depositPkr: 65000,
+    mileageKm: 260,
+    featured: 1,
+    branchId: "br-lahore-bedian",
+    image: "/fleet/toyota-fortuner-dha.jpg",
+    extraImages: [
+      { url: "/fleet/toyota-fortuner-sigma.jpg", alt: "Toyota Fortuner parked in Malik’s Rent A Car showroom lineup (Demo visual)" },
+    ],
+    desc: "New-generation 7-seater 4×4 diesel SUV commanding corporate roadshows, family weddings, and high-altitude northern expeditions.",
+  },
+  {
+    modelId: "mdl-hilux-revo",
+    vehicleId: "veh-hilux-revo-1",
+    slug: "toyota-hilux-revo",
+    brand: "Toyota",
+    model: "Hilux Revo",
+    variant: "Rocco 4×4 Double Cabin",
+    year: 2023,
+    bodyType: "SUV/4x4",
+    seats: 5,
+    bags: 6,
+    transmission: "Automatic",
+    fuel: "Diesel",
+    drivetrain: "4x4",
+    color: "Super White",
+    reg: "LEA-3423 (DEMO)",
+    driverPolicy: "with_driver",
+    dailyPkr: 22000,
+    weeklyPkr: 142000,
+    monthlyPkr: 510000,
+    driverDailyPkr: 3500,
+    depositPkr: 60000,
+    mileageKm: 260,
+    featured: 1,
+    branchId: "br-lahore-bedian",
+    image: "/fleet/toyota-hilux-revo.jpg",
+    extraImages: [],
+    desc: "Rugged 4×4 double-cabin pickup built for site inspections, project logistics, Skardu/Hunza tours, and escort duty.",
+  },
+  {
+    modelId: "mdl-vigo-4x4",
+    vehicleId: "veh-vigo-4x4-1",
+    slug: "toyota-hilux-vigo",
+    brand: "Toyota",
+    model: "Hilux Vigo",
+    variant: "Champ 4×4 Double Cabin",
+    year: 2021,
+    bodyType: "SUV/4x4",
+    seats: 5,
+    bags: 6,
+    transmission: "Automatic",
+    fuel: "Diesel",
+    drivetrain: "4x4",
+    color: "Attitude Black",
+    reg: "LEV-4410 (DEMO)",
+    driverPolicy: "with_driver",
+    dailyPkr: 19500,
+    weeklyPkr: 126000,
+    monthlyPkr: 455000,
+    driverDailyPkr: 3500,
+    depositPkr: 55000,
+    mileageKm: 240,
+    featured: 1,
+    branchId: "br-lahore-bedian",
+    image: "/fleet/toyota-hilux-vigo.svg",
+    extraImages: [],
+    desc: "Dependable black 4×4 Hilux Vigo double-cabin pickup suited for highway escorts, field engineering, and intercity travel.",
+  },
+  {
+    modelId: "mdl-corolla-altis",
+    vehicleId: "veh-corolla-altis-1",
+    slug: "toyota-corolla-grande",
+    brand: "Toyota",
+    model: "Corolla",
+    variant: "Altis Grande 1.8 CVT",
+    year: 2024,
+    bodyType: "Sedan",
+    seats: 5,
+    bags: 3,
+    transmission: "Automatic",
+    fuel: "Petrol",
+    drivetrain: "FWD",
+    color: "Super White",
+    reg: "LEA-7356 (DEMO)",
+    driverPolicy: "both",
+    dailyPkr: 9500,
+    weeklyPkr: 60000,
+    monthlyPkr: 215000,
+    driverDailyPkr: 2500,
+    depositPkr: 28000,
+    mileageKm: 220,
+    featured: 1,
+    branchId: "br-lahore-bedian",
+    image: "/fleet/toyota-corolla-altis.jpg",
+    extraImages: [
+      { url: "/sequences/video-03/frame-001.jpg", alt: "White Toyota Corolla parked at Malik’s Rent A Car storefront (Demo visual)" },
+    ],
+    desc: "Flagship Pakistani executive sedan with sunroof, climate control, and spacious boot for Lahore city and motorway travel.",
+  },
+  {
+    modelId: "mdl-yaris-ativ",
+    vehicleId: "veh-yaris-ativ-1",
+    slug: "toyota-yaris",
+    brand: "Toyota",
+    model: "Yaris",
+    variant: "ATIV X CVT 1.5",
+    year: 2023,
+    bodyType: "Sedan",
+    seats: 5,
+    bags: 3,
+    transmission: "Automatic",
+    fuel: "Petrol",
+    drivetrain: "FWD",
+    color: "Attitude Black",
+    reg: "LER-7286 (DEMO)",
+    driverPolicy: "both",
+    dailyPkr: 7500,
+    weeklyPkr: 48000,
+    monthlyPkr: 175000,
+    driverDailyPkr: 2500,
+    depositPkr: 22000,
+    mileageKm: 220,
+    featured: 1,
+    branchId: "br-lahore-bedian",
+    image: "/fleet/toyota-yaris-ativ.jpg",
+    extraImages: [],
+    desc: "Comfortable compact sedan balancing fuel economy and generous trunk space for airport pickups and family visits.",
+  },
+  {
+    modelId: "mdl-civic-rs",
+    vehicleId: "veh-civic-rs-1",
+    slug: "honda-civic",
+    brand: "Honda",
+    model: "Civic",
+    variant: "Oriel / RS Turbo",
+    year: 2024,
+    bodyType: "Premium Sedan",
+    seats: 5,
+    bags: 3,
+    transmission: "Automatic",
+    fuel: "Petrol",
+    drivetrain: "FWD",
+    color: "Meteoroid Grey",
+    reg: "LEG-8820 (DEMO)",
+    driverPolicy: "with_driver",
+    dailyPkr: 14500,
+    weeklyPkr: 92000,
+    monthlyPkr: 330000,
+    driverDailyPkr: 3000,
+    depositPkr: 40000,
+    mileageKm: 250,
+    featured: 0,
+    branchId: "br-lahore-bedian",
+    image: "/fleet/honda-civic.svg",
+    extraImages: [],
+    desc: "Executive premium sedan tailored for corporate delegations, weddings, and VIP Lahore–Islamabad M2 motorway transfers.",
+  },
+  {
+    modelId: "mdl-city-aspire",
+    vehicleId: "veh-city-aspire-1",
+    slug: "honda-city",
+    brand: "Honda",
+    model: "City",
+    variant: "Aspire 1.5 CVT",
+    year: 2023,
+    bodyType: "Sedan",
+    seats: 5,
+    bags: 3,
+    transmission: "Automatic",
+    fuel: "Petrol",
+    drivetrain: "FWD",
+    color: "Modern Steel",
+    reg: "LEF-5518 (DEMO)",
+    driverPolicy: "both",
+    dailyPkr: 8000,
+    weeklyPkr: 51000,
+    monthlyPkr: 185000,
+    driverDailyPkr: 2500,
+    depositPkr: 25000,
+    mileageKm: 220,
+    featured: 0,
+    branchId: "br-lahore-bedian",
+    image: "/fleet/honda-city.svg",
+    extraImages: [],
+    desc: "Popular executive sedan with rear AC vents, leatherette interior, and smooth motorway cruise stability.",
+  },
+  {
+    modelId: "mdl-honda-brv",
+    vehicleId: "veh-honda-brv-1",
+    slug: "honda-brv",
+    brand: "Honda",
+    model: "BR-V",
+    variant: "i-VTEC S 7-Seater",
+    year: 2023,
+    bodyType: "7-Seater/Family",
+    seats: 7,
+    bags: 4,
+    transmission: "Automatic",
+    fuel: "Petrol",
+    drivetrain: "FWD",
+    color: "Lunar Silver",
+    reg: "LEB-6632 (DEMO)",
+    driverPolicy: "both",
+    dailyPkr: 11500,
+    weeklyPkr: 74000,
+    monthlyPkr: 265000,
+    driverDailyPkr: 2800,
+    depositPkr: 35000,
+    mileageKm: 220,
+    featured: 0,
+    branchId: "br-lahore-bedian",
+    image: "/fleet/honda-brv.svg",
+    extraImages: [],
+    desc: "Practical 7-seater family MPV with dedicated rear AC vents for family outings, airport groups, and hill-station trips.",
+  },
+  {
+    modelId: "mdl-kia-sportage",
+    vehicleId: "veh-kia-sportage-1",
+    slug: "kia-sportage",
+    brand: "Kia",
+    model: "Sportage",
+    variant: "AWD Panoramic",
+    year: 2023,
+    bodyType: "SUV/4x4",
+    seats: 5,
+    bags: 4,
+    transmission: "Automatic",
+    fuel: "Petrol",
+    drivetrain: "AWD",
+    color: "Sparkling Silver",
+    reg: "LEK-9012 (DEMO)",
+    driverPolicy: "both",
+    dailyPkr: 16500,
+    weeklyPkr: 105000,
+    monthlyPkr: 380000,
+    driverDailyPkr: 3000,
+    depositPkr: 45000,
+    mileageKm: 250,
+    featured: 0,
+    branchId: "br-lahore-bedian",
+    image: "/fleet/kia-sportage.svg",
+    extraImages: [],
+    desc: "All-wheel-drive family SUV with panoramic sunroof and spacious cargo area — suited for northern Pakistan & motorway trips.",
+  },
+  {
+    modelId: "mdl-hyundai-tucson",
+    vehicleId: "veh-hyundai-tucson-1",
+    slug: "hyundai-tucson",
+    brand: "Hyundai",
+    model: "Tucson",
+    variant: "Ultimate AWD",
+    year: 2024,
+    bodyType: "SUV/4x4",
+    seats: 5,
+    bags: 4,
+    transmission: "Automatic",
+    fuel: "Petrol",
+    drivetrain: "AWD",
+    color: "Shimmering Silver",
+    reg: "LEL-4478 (DEMO)",
+    driverPolicy: "both",
+    dailyPkr: 17000,
+    weeklyPkr: 108000,
+    monthlyPkr: 390000,
+    driverDailyPkr: 3000,
+    depositPkr: 45000,
+    mileageKm: 250,
+    featured: 0,
+    branchId: "br-islamabad-demo",
+    image: "/fleet/hyundai-tucson.svg",
+    extraImages: [],
+    desc: "Refined 5-seat AWD crossover with ventilated comfort and hill-descent control for Murree, Nathia Gali, and Northern tours.",
+  },
+  {
+    modelId: "mdl-elantra-gls",
+    vehicleId: "veh-elantra-gls-1",
+    slug: "hyundai-elantra",
+    brand: "Hyundai",
+    model: "Elantra",
+    variant: "GLS 2.0",
+    year: 2023,
+    bodyType: "Premium Sedan",
+    seats: 5,
+    bags: 3,
+    transmission: "Automatic",
+    fuel: "Petrol",
+    drivetrain: "FWD",
+    color: "Polar White",
+    reg: "LEH-6140 (DEMO)",
+    driverPolicy: "both",
+    dailyPkr: 13000,
+    weeklyPkr: 84000,
+    monthlyPkr: 295000,
+    driverDailyPkr: 2800,
+    depositPkr: 35000,
+    mileageKm: 240,
+    featured: 0,
+    branchId: "br-lahore-dha",
+    image: "/fleet/hyundai-elantra.svg",
+    extraImages: [],
+    desc: "Refined 2.0L sedan with sunroof, wireless charging, and quiet cabin insulation for long-distance executive travel.",
+  },
+  {
+    modelId: "mdl-kia-sorento",
+    vehicleId: "veh-kia-sorento-1",
+    slug: "kia-sorento",
+    brand: "Kia",
+    model: "Sorento",
+    variant: "3.5L V6 7-Seater",
+    year: 2023,
+    bodyType: "7-Seater/Family",
+    seats: 7,
+    bags: 5,
+    transmission: "Automatic",
+    fuel: "Petrol",
+    drivetrain: "AWD",
+    color: "Steel Grey",
+    reg: "LEM-7720 (DEMO)",
+    driverPolicy: "with_driver",
+    dailyPkr: 21500,
+    weeklyPkr: 138000,
+    monthlyPkr: 495000,
+    driverDailyPkr: 3500,
+    depositPkr: 55000,
+    mileageKm: 240,
+    featured: 0,
+    branchId: "br-lahore-bedian",
+    image: "/fleet/kia-sorento.svg",
+    extraImages: [],
+    desc: "Spacious 7-seater executive SUV offering quiet three-row comfort for corporate guests and family highway journeys.",
+  },
+  {
+    modelId: "mdl-cultus-vxl",
+    vehicleId: "veh-cultus-vxl-1",
+    slug: "suzuki-cultus",
+    brand: "Suzuki",
+    model: "Cultus",
+    variant: "VXL AGS",
+    year: 2024,
+    bodyType: "Hatchback",
+    seats: 5,
+    bags: 2,
+    transmission: "Automatic",
+    fuel: "Petrol",
+    drivetrain: "FWD",
+    color: "Graphite Grey",
+    reg: "LED-2241 (DEMO)",
+    driverPolicy: "both",
+    dailyPkr: 5500,
+    weeklyPkr: 35000,
+    monthlyPkr: 128000,
+    driverDailyPkr: 2200,
+    depositPkr: 18000,
+    mileageKm: 200,
+    featured: 0,
+    branchId: "br-lahore-bedian",
+    image: "/fleet/suzuki-cultus.svg",
+    extraImages: [],
+    desc: "Economical automatic city hatchback offering smooth Lahore urban handling, dual airbags, and reliable cabin AC.",
+  },
+  {
+    modelId: "mdl-hiace-grand-cabin",
+    vehicleId: "veh-hiace-grand-cabin-1",
+    slug: "toyota-hiace-grand-cabin",
+    brand: "Toyota",
+    model: "Hiace Grand Cabin",
+    variant: "High-Roof 14-Seater",
+    year: 2023,
+    bodyType: "7-Seater/Family",
+    seats: 14,
+    bags: 10,
+    transmission: "Manual",
+    fuel: "Diesel",
+    drivetrain: "RWD",
+    color: "Pearl White",
+    reg: "LEP-8014 (DEMO)",
+    driverPolicy: "with_driver",
+    dailyPkr: 18500,
+    weeklyPkr: 118000,
+    monthlyPkr: 430000,
+    driverDailyPkr: 3500,
+    depositPkr: 50000,
+    mileageKm: 280,
+    featured: 0,
+    branchId: "br-lahore-bedian",
+    image: "/fleet/toyota-hiace-grand-cabin.svg",
+    extraImages: [],
+    desc: "High-roof 14-seater Grand Cabin van for corporate group shuttles, northern Pakistan tours, and wedding guest transport.",
+  },
+  {
+    modelId: "mdl-toyota-prado",
+    vehicleId: "veh-toyota-prado-1",
+    slug: "toyota-prado",
+    brand: "Toyota",
+    model: "Prado",
+    variant: "TX-L 2.8D / 2.7 4×4",
+    year: 2022,
+    bodyType: "Luxury",
+    seats: 7,
+    bags: 5,
+    transmission: "Automatic",
+    fuel: "Petrol",
+    drivetrain: "4x4",
+    color: "Pearl White",
+    reg: "LEQ-4411 (DEMO)",
+    driverPolicy: "with_driver",
+    dailyPkr: 34000,
+    weeklyPkr: 220000,
+    monthlyPkr: null,
+    driverDailyPkr: 4000,
+    depositPkr: 90000,
+    mileageKm: 240,
+    featured: 0,
+    branchId: "br-islamabad-demo",
+    image: "/fleet/toyota-prado.svg",
+    extraImages: [],
+    desc: "Executive Land Cruiser Prado 4×4 suited for diplomatic travel, corporate protocol, and premium northern expeditions.",
+  },
+  {
+    modelId: "mdl-bmw-5-series",
+    vehicleId: "veh-bmw-5-series-1",
+    slug: "bmw-5-series",
+    brand: "BMW",
+    model: "5 Series",
+    variant: "520i / 530e Executive",
+    year: 2022,
+    bodyType: "Luxury",
+    seats: 5,
+    bags: 3,
+    transmission: "Automatic",
+    fuel: "Petrol",
+    drivetrain: "RWD",
+    color: "Alpine White",
+    reg: "LER-7030 (DEMO)",
+    driverPolicy: "with_driver",
+    dailyPkr: null,
+    weeklyPkr: null,
+    monthlyPkr: null,
+    driverDailyPkr: 4500,
+    depositPkr: 85000,
+    mileageKm: 180,
+    featured: 0,
+    branchId: "br-lahore-bedian",
+    image: "/fleet/bmw-5-series.svg",
+    extraImages: [],
+    desc: "Chauffeur-driven executive saloon for VIP protocol, bridal arrivals, and corporate leadership visits. Custom quote per itinerary.",
+  },
+  {
+    modelId: "mdl-mercedes-e-class",
+    vehicleId: "veh-mercedes-e-class-1",
+    slug: "mercedes-e-class",
+    brand: "Mercedes-Benz",
+    model: "E-Class",
+    variant: "E200 AMG Line",
+    year: 2022,
+    bodyType: "Luxury",
+    seats: 5,
+    bags: 3,
+    transmission: "Automatic",
+    fuel: "Petrol",
+    drivetrain: "RWD",
+    color: "Obsidian Black",
+    reg: "LES-2090 (DEMO)",
+    driverPolicy: "with_driver",
+    dailyPkr: null,
+    weeklyPkr: null,
+    monthlyPkr: null,
+    driverDailyPkr: 5000,
+    depositPkr: 100000,
+    mileageKm: 180,
+    featured: 0,
+    branchId: "br-lahore-dha",
+    image: "/fleet/mercedes-e-class.svg",
+    extraImages: [],
+    desc: "Prestige Mercedes-Benz E-Class saloon available exclusively with senior uniformed chauffeur for executive & wedding events.",
+  },
+  {
+    modelId: "mdl-audi-a6",
+    vehicleId: "veh-audi-a6-1",
+    slug: "audi-a6",
+    brand: "Audi",
+    model: "A6",
+    variant: "Quattro Business Saloon",
+    year: 2022,
+    bodyType: "Luxury",
+    seats: 5,
+    bags: 3,
+    transmission: "Automatic",
+    fuel: "Petrol",
+    drivetrain: "AWD",
+    color: "Mythos Black",
+    reg: "LET-5060 (DEMO)",
+    driverPolicy: "with_driver",
+    dailyPkr: null,
+    weeklyPkr: null,
+    monthlyPkr: null,
+    driverDailyPkr: 5000,
+    depositPkr: 95000,
+    mileageKm: 180,
+    featured: 0,
+    branchId: "br-lahore-dha",
+    image: "/fleet/audi-a6.svg",
+    extraImages: [],
+    desc: "Refined Audi A6 Quattro executive saloon tailored for formal events, delegations, and VIP airport receptions.",
+  },
+  {
+    modelId: "mdl-lexus-lx600",
+    vehicleId: "veh-lexus-lx600-1",
+    slug: "lexus-lx600",
+    brand: "Lexus",
+    model: "LX600",
+    variant: "VIP Executive 4×4",
+    year: 2023,
+    bodyType: "Luxury",
+    seats: 7,
+    bags: 6,
+    transmission: "Automatic",
+    fuel: "Petrol",
+    drivetrain: "4x4",
+    color: "Sonic Titanium",
+    reg: "LEU-0006 (DEMO)",
+    driverPolicy: "with_driver",
+    dailyPkr: null,
+    weeklyPkr: null,
+    monthlyPkr: null,
+    driverDailyPkr: 5500,
+    depositPkr: 150000,
+    mileageKm: 180,
+    featured: 0,
+    branchId: "br-islamabad-demo",
+    image: "/fleet/lexus-lx600.svg",
+    extraImages: [],
+    desc: "Ultra-luxury flagship 4×4 SUV reserved for state-grade protocol, corporate summits, and bespoke VIP bookings.",
+  },
+];
+
+function syncCatalog20(db: ReturnType<typeof getDb>) {
+  withImmediateTransaction((tx) => {
+    // Deactivate legacy models outside the strict 20-vehicle catalog without breaking historical booking FKs
+    const keepIds = FLEET_20.map((f) => `'${f.vehicleId}'`).join(",");
+    tx.prepare(
+      `UPDATE fleet_vehicles SET status = 'inactive' WHERE tenant_id = ? AND id NOT IN (${keepIds})`
+    ).run(TENANT_ID);
+
+    const upsertModel = tx.prepare(
+      `INSERT INTO vehicle_models (id, tenant_id, slug, brand, model, variant, body_type, seats, bags, transmission, fuel, ac, drivetrain, description, is_featured, is_demo)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, 1)
+       ON CONFLICT(id) DO UPDATE SET
+         slug = excluded.slug,
+         brand = excluded.brand,
+         model = excluded.model,
+         variant = excluded.variant,
+         body_type = excluded.body_type,
+         seats = excluded.seats,
+         bags = excluded.bags,
+         transmission = excluded.transmission,
+         fuel = excluded.fuel,
+         drivetrain = excluded.drivetrain,
+         description = excluded.description,
+         is_featured = excluded.is_featured`
+    );
+
+    const upsertVehicle = tx.prepare(
+      `INSERT INTO fleet_vehicles (id, tenant_id, model_id, branch_id, model_year, color, registration_number, driver_policy, daily_mileage_km, minimum_rental_days, status, insurance_verified, is_demo)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 'active', 0, 1)
+       ON CONFLICT(id) DO UPDATE SET
+         model_id = excluded.model_id,
+         branch_id = excluded.branch_id,
+         model_year = excluded.model_year,
+         color = excluded.color,
+         driver_policy = excluded.driver_policy,
+         daily_mileage_km = excluded.daily_mileage_km,
+         status = 'active'`
+    );
+
+    const upsertRate = tx.prepare(
+      `INSERT INTO rates (id, tenant_id, vehicle_id, daily_pkr, weekly_pkr, monthly_pkr, driver_daily_pkr, security_deposit_pkr, extra_km_pkr, is_verified_rate)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 45, 0)
+       ON CONFLICT(id) DO UPDATE SET
+         daily_pkr = excluded.daily_pkr,
+         weekly_pkr = excluded.weekly_pkr,
+         monthly_pkr = excluded.monthly_pkr,
+         driver_daily_pkr = excluded.driver_daily_pkr,
+         security_deposit_pkr = excluded.security_deposit_pkr`
+    );
+
+    const deleteImgs = tx.prepare("DELETE FROM vehicle_images WHERE model_id = ? AND tenant_id = ?");
+    const insertImg = tx.prepare(
+      `INSERT INTO vehicle_images (id, tenant_id, model_id, url, alt_text, sort_order, is_primary)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`
+    );
+
+    for (const f of FLEET_20) {
+      upsertModel.run(
+        f.modelId,
+        TENANT_ID,
+        f.slug,
+        f.brand,
+        f.model,
+        f.variant,
+        f.bodyType,
+        f.seats,
+        f.bags,
+        f.transmission,
+        f.fuel,
+        f.drivetrain,
+        f.desc,
+        f.featured
+      );
+      upsertVehicle.run(
+        f.vehicleId,
+        TENANT_ID,
+        f.modelId,
+        f.branchId,
+        f.year,
+        f.color,
+        f.reg,
+        f.driverPolicy,
+        f.mileageKm
+      );
+      upsertRate.run(
+        `rate-${f.vehicleId}`,
+        TENANT_ID,
+        f.vehicleId,
+        f.dailyPkr,
+        f.weeklyPkr,
+        f.monthlyPkr,
+        f.driverDailyPkr,
+        f.depositPkr
+      );
+      deleteImgs.run(f.modelId, TENANT_ID);
+      insertImg.run(
+        `img-${f.modelId}-0`,
+        TENANT_ID,
+        f.modelId,
+        f.image,
+        `${f.brand} ${f.model} ${f.variant} (Demo Fleet)`,
+        0,
+        1
+      );
+      f.extraImages.forEach((ex, idx) => {
+        insertImg.run(
+          `img-${f.modelId}-${idx + 1}`,
+          TENANT_ID,
+          f.modelId,
+          ex.url,
+          ex.alt,
+          idx + 1,
+          0
+        );
+      });
+    }
+  });
+}
+
 export function ensureSeeded(): void {
   const db = getDb();
   const existing = db
@@ -10,49 +746,15 @@ export function ensureSeeded(): void {
     .get(TENANT_ID) as { cnt: number };
 
   if (existing && existing.cnt > 0) {
-    // Sync updated real car photos & Vigo 4x4 addition for existing local SQLite databases
-    const realPhotoUpdates = [
-      ["mdl-corolla-altis", "/fleet/toyota-corolla-altis.jpg"],
-      ["mdl-yaris-ativ", "/fleet/toyota-yaris-ativ.jpg"],
-      ["mdl-bmw-3-series", "/fleet/bmw-3-series.jpg"],
-      ["mdl-fortuner-sigma", "/fleet/toyota-fortuner-sigma.jpg"],
-      ["mdl-hilux-revo", "/fleet/toyota-hilux-revo.jpg"],
-      ["mdl-vigo-4x4", "/fleet/toyota-vigo-4x4.jpg"],
-    ];
-    const updImg = db.prepare(
-      "UPDATE vehicle_images SET url = ? WHERE model_id = ? AND is_primary = 1"
-    );
-    for (const [modelId, url] of realPhotoUpdates) {
-      updImg.run(url, modelId);
-    }
-
-    db.prepare(
-      "UPDATE vehicle_models SET is_featured = 0 WHERE id IN ('mdl-alto-vxr', 'mdl-yaris-ativ', 'mdl-civic-rs', 'mdl-kia-sportage')"
-    ).run();
-    db.prepare(
-      "UPDATE vehicle_models SET is_featured = 1 WHERE id IN ('mdl-corolla-altis', 'mdl-bmw-3-series', 'mdl-fortuner-sigma', 'mdl-hilux-revo', 'mdl-vigo-4x4', 'mdl-land-cruiser')"
-    ).run();
-
-    const hasVigo = db
-      .prepare("SELECT COUNT(*) as cnt FROM vehicle_models WHERE id = 'mdl-vigo-4x4'")
+    // Ensure existing databases stay aligned with the exact 20-vehicle catalog
+    const activeCount = db
+      .prepare("SELECT COUNT(*) as cnt FROM fleet_vehicles WHERE tenant_id = ? AND status != 'inactive'")
+      .get(TENANT_ID) as { cnt: number };
+    const hasLexus = db
+      .prepare("SELECT COUNT(*) as cnt FROM vehicle_models WHERE id = 'mdl-lexus-lx600'")
       .get() as { cnt: number };
-    if (hasVigo && hasVigo.cnt === 0) {
-      db.prepare(
-        `INSERT INTO vehicle_models (id, tenant_id, slug, brand, model, variant, body_type, seats, bags, transmission, fuel, ac, drivetrain, description, is_featured, is_demo)
-         VALUES ('mdl-vigo-4x4', ?, 'toyota-vigo-4x4', 'Toyota', 'Hilux Vigo', 'Champ 4×4 (Black)', 'SUV/4x4', 5, 6, 'Automatic', 'Diesel', 1, '4x4', 'Black 4×4 Toyota Hilux Vigo double-cabin pickup built for Lahore executive escort, northern highways, and rugged terrain.', 1, 1)`
-      ).run(TENANT_ID);
-      db.prepare(
-        `INSERT INTO fleet_vehicles (id, tenant_id, model_id, branch_id, model_year, color, registration_number, driver_policy, daily_mileage_km, minimum_rental_days, status, insurance_verified, is_demo)
-         VALUES ('veh-vigo-4x4-1', ?, 'mdl-vigo-4x4', 'br-lahore-bedian', 2021, 'Attitude Black', 'LSA-1616-V (DEMO)', 'with_driver', 240, 1, 'active', 0, 1)`
-      ).run(TENANT_ID);
-      db.prepare(
-        `INSERT INTO vehicle_images (id, tenant_id, model_id, url, alt_text, sort_order, is_primary)
-         VALUES ('img-mdl-vigo-4x4-0', ?, 'mdl-vigo-4x4', '/fleet/toyota-vigo-4x4.jpg', 'Black Toyota Hilux Vigo 4x4 parked at Malik’s Rent A Car (Demo visual)', 0, 1)`
-      ).run(TENANT_ID);
-      db.prepare(
-        `INSERT INTO rates (id, tenant_id, vehicle_id, daily_pkr, weekly_pkr, monthly_pkr, driver_daily_pkr, security_deposit_pkr, extra_km_pkr, is_verified_rate)
-         VALUES ('rate-veh-vigo-4x4-1', ?, 'veh-vigo-4x4-1', 19500, 126000, 455000, 3500, 55000, 55, 0)`
-      ).run(TENANT_ID);
+    if (activeCount.cnt !== 20 || hasLexus.cnt === 0) {
+      syncCatalog20(db);
     }
     return;
   }
@@ -117,7 +819,7 @@ export function ensureSeeded(): void {
       insertRole.run(r.id, r.label, JSON.stringify(r.permissions));
     }
 
-    // 3. Demo Users (clearly marked demo credentials in documentation/QA checklist)
+    // 3. Demo Users
     const demoUsers = [
       {
         id: "usr-owner-1",
@@ -176,7 +878,7 @@ export function ensureSeeded(): void {
       );
     }
 
-    // 4. Branches (explicitly marked demo address)
+    // 4. Branches
     const branches = [
       {
         id: "br-lahore-bedian",
@@ -204,565 +906,16 @@ export function ensureSeeded(): void {
     for (const b of branches) {
       insertBranch.run(b.id, TENANT_ID, b.name, b.city, b.address);
     }
+  });
 
-    // 5. Pakistani Fleet Models & Vehicles (all flagged is_demo = 1)
-    const fleetSeed = [
-      {
-        modelId: "mdl-corolla-altis",
-        vehicleId: "veh-corolla-altis-1",
-        slug: "toyota-corolla-altis",
-        brand: "Toyota",
-        model: "Corolla",
-        variant: "Altis 1.6 Automatic",
-        year: 2023,
-        bodyType: "Sedan",
-        seats: 5,
-        bags: 3,
-        transmission: "Automatic",
-        fuel: "Petrol",
-        drivetrain: "FWD",
-        color: "Super White",
-        reg: "LEA-7356 (DEMO)",
-        driverPolicy: "both",
-        dailyPkr: 8500,
-        weeklyPkr: 54000,
-        monthlyPkr: 195000,
-        driverDailyPkr: 2500,
-        depositPkr: 25000,
-        mileageKm: 220,
-        featured: 1,
-        branchId: "br-lahore-bedian",
-        image: "/fleet/toyota-corolla-altis.jpg",
-        extraImages: [
-          { url: "/sequences/video-03/frame-001.jpg", alt: "White Toyota Corolla parked at Malik’s Rent A Car storefront (Demo visual)" },
-          { url: "/sequences/video-01/frame-001.jpg", alt: "Malik’s Rent A Car Lahore storefront fleet lineup (Demo visual)" },
-        ],
-        desc: "Flagship executive sedan in Lahore for corporate travel, family errands, and motorway journeys. Right-hand-drive, dual-zone AC, and spacious boot.",
-      },
-      {
-        modelId: "mdl-alto-vxr",
-        vehicleId: "veh-alto-vxr-1",
-        slug: "suzuki-alto-vxr",
-        brand: "Suzuki",
-        model: "Alto",
-        variant: "VXR / AGS",
-        year: 2024,
-        bodyType: "Economy",
-        seats: 4,
-        bags: 2,
-        transmission: "Manual",
-        fuel: "Petrol",
-        drivetrain: "FWD",
-        color: "Pearl White",
-        reg: "LEC-1102 (DEMO)",
-        driverPolicy: "both",
-        dailyPkr: 4500,
-        weeklyPkr: 29000,
-        monthlyPkr: 105000,
-        driverDailyPkr: 2200,
-        depositPkr: 15000,
-        mileageKm: 180,
-        featured: 0,
-        branchId: "br-lahore-bedian",
-        image: "/fleet/suzuki-alto-vxr.svg",
-        extraImages: [],
-        desc: "Practical fuel-efficient city hatchback suited for daily Lahore commutes, quick errands, and budget-friendly city travel.",
-      },
-      {
-        modelId: "mdl-vigo-4x4",
-        vehicleId: "veh-vigo-4x4-1",
-        slug: "toyota-vigo-4x4",
-        brand: "Toyota",
-        model: "Hilux Vigo",
-        variant: "Champ 4×4 (Black)",
-        year: 2021,
-        bodyType: "SUV/4x4",
-        seats: 5,
-        bags: 6,
-        transmission: "Automatic",
-        fuel: "Diesel",
-        drivetrain: "4x4",
-        color: "Attitude Black",
-        reg: "LSA-1616-V (DEMO)",
-        driverPolicy: "with_driver",
-        dailyPkr: 19500,
-        weeklyPkr: 126000,
-        monthlyPkr: 455000,
-        driverDailyPkr: 3500,
-        depositPkr: 55000,
-        mileageKm: 240,
-        featured: 1,
-        branchId: "br-lahore-bedian",
-        image: "/fleet/toyota-vigo-4x4.jpg",
-        extraImages: [
-          { url: "/sequences/video-01/frame-001.jpg", alt: "Black Toyota 4x4 in Malik’s Rent A Car showroom lineup (Demo visual)" },
-        ],
-        desc: "Black 4×4 Toyota Hilux Vigo double-cabin pickup built for Lahore executive escort, northern highways, and rugged terrain.",
-      },
-      {
-        modelId: "mdl-cultus-vxl",
-        vehicleId: "veh-cultus-vxl-1",
-        slug: "suzuki-cultus-vxl",
-        brand: "Suzuki",
-        model: "Cultus",
-        variant: "VXL AGS",
-        year: 2023,
-        bodyType: "Hatchback",
-        seats: 5,
-        bags: 2,
-        transmission: "Automatic",
-        fuel: "Petrol",
-        drivetrain: "FWD",
-        color: "Graphite Grey",
-        reg: "LED-2241 (DEMO)",
-        driverPolicy: "both",
-        dailyPkr: 5500,
-        weeklyPkr: 35000,
-        monthlyPkr: 128000,
-        driverDailyPkr: 2200,
-        depositPkr: 18000,
-        mileageKm: 200,
-        featured: 0,
-        branchId: "br-lahore-bedian",
-        image: "/fleet/suzuki-cultus-vxl.svg",
-        extraImages: [],
-        desc: "Compact automatic hatchback offering smooth city handling, reliable AC, and economical fuel consumption.",
-      },
-      {
-        modelId: "mdl-swift-glx",
-        vehicleId: "veh-swift-glx-1",
-        slug: "suzuki-swift-glx",
-        brand: "Suzuki",
-        model: "Swift",
-        variant: "GLX CVT",
-        year: 2024,
-        bodyType: "Hatchback",
-        seats: 5,
-        bags: 2,
-        transmission: "Automatic",
-        fuel: "Petrol",
-        drivetrain: "FWD",
-        color: "Solid Red",
-        reg: "LEE-4091 (DEMO)",
-        driverPolicy: "both",
-        dailyPkr: 7000,
-        weeklyPkr: 44000,
-        monthlyPkr: 162000,
-        driverDailyPkr: 2400,
-        depositPkr: 20000,
-        mileageKm: 200,
-        featured: 0,
-        branchId: "br-lahore-dha",
-        image: "/fleet/suzuki-swift-glx.svg",
-        extraImages: [],
-        desc: "Modern sporty hatchback with push-start, cruise control, and responsive CVT transmission for urban & ring-road driving.",
-      },
-      {
-        modelId: "mdl-yaris-ativ",
-        vehicleId: "veh-yaris-ativ-1",
-        slug: "toyota-yaris-ativ",
-        brand: "Toyota",
-        model: "Yaris",
-        variant: "ATIV X CVT 1.5",
-        year: 2023,
-        bodyType: "Sedan",
-        seats: 5,
-        bags: 3,
-        transmission: "Automatic",
-        fuel: "Petrol",
-        drivetrain: "FWD",
-        color: "Attitude Black",
-        reg: "LER-7286 (DEMO)",
-        driverPolicy: "both",
-        dailyPkr: 7500,
-        weeklyPkr: 48000,
-        monthlyPkr: 175000,
-        driverDailyPkr: 2500,
-        depositPkr: 22000,
-        mileageKm: 220,
-        featured: 0,
-        branchId: "br-lahore-bedian",
-        image: "/fleet/toyota-yaris-ativ.jpg",
-        extraImages: [
-          { url: "/sequences/video-01/frame-001.jpg", alt: "Black Toyota sedan shown in Malik’s storefront lineup (Demo visual)" },
-        ],
-        desc: "Comfortable compact sedan balancing fuel economy and generous trunk space for airport pickups and family visits.",
-      },
-      {
-        modelId: "mdl-city-aspire",
-        vehicleId: "veh-city-aspire-1",
-        slug: "honda-city-aspire",
-        brand: "Honda",
-        model: "City",
-        variant: "Aspire 1.5 CVT",
-        year: 2023,
-        bodyType: "Sedan",
-        seats: 5,
-        bags: 3,
-        transmission: "Automatic",
-        fuel: "Petrol",
-        drivetrain: "FWD",
-        color: "Modern Steel",
-        reg: "LEF-5518 (DEMO)",
-        driverPolicy: "both",
-        dailyPkr: 8000,
-        weeklyPkr: 51000,
-        monthlyPkr: 185000,
-        driverDailyPkr: 2500,
-        depositPkr: 25000,
-        mileageKm: 220,
-        featured: 0,
-        branchId: "br-lahore-bedian",
-        image: "/fleet/honda-city-aspire.svg",
-        extraImages: [],
-        desc: "Popular executive sedan with rear AC vents, leatherette interior, and smooth motorway cruise stability.",
-      },
-      {
-        modelId: "mdl-civic-rs",
-        vehicleId: "veh-civic-rs-1",
-        slug: "honda-civic-rs",
-        brand: "Honda",
-        model: "Civic",
-        variant: "Oriel / RS Turbo",
-        year: 2024,
-        bodyType: "Premium Sedan",
-        seats: 5,
-        bags: 3,
-        transmission: "Automatic",
-        fuel: "Petrol",
-        drivetrain: "FWD",
-        color: "Meteoroid Grey",
-        reg: "LEG-8820 (DEMO)",
-        driverPolicy: "with_driver",
-        dailyPkr: 14500,
-        weeklyPkr: 92000,
-        monthlyPkr: 330000,
-        driverDailyPkr: 3000,
-        depositPkr: 40000,
-        mileageKm: 250,
-        featured: 0,
-        branchId: "br-lahore-bedian",
-        image: "/fleet/honda-civic-rs.svg",
-        extraImages: [],
-        desc: "Executive premium sedan tailored for corporate delegations, weddings, and VIP Lahore–Islamabad M2 motorway transfers.",
-      },
-      {
-        modelId: "mdl-elantra-gls",
-        vehicleId: "veh-elantra-gls-1",
-        slug: "hyundai-elantra-gls",
-        brand: "Hyundai",
-        model: "Elantra",
-        variant: "GLS 2.0",
-        year: 2023,
-        bodyType: "Premium Sedan",
-        seats: 5,
-        bags: 3,
-        transmission: "Automatic",
-        fuel: "Petrol",
-        drivetrain: "FWD",
-        color: "Polar White",
-        reg: "LEH-6140 (DEMO)",
-        driverPolicy: "both",
-        dailyPkr: 13000,
-        weeklyPkr: 84000,
-        monthlyPkr: 295000,
-        driverDailyPkr: 2800,
-        depositPkr: 35000,
-        mileageKm: 240,
-        featured: 0,
-        branchId: "br-lahore-dha",
-        image: "/fleet/hyundai-elantra-gls.svg",
-        extraImages: [],
-        desc: "Refined 2.0L sedan with sunroof, wireless charging, and quiet cabin insulation for long-distance executive travel.",
-      },
-      {
-        modelId: "mdl-bmw-3-series",
-        vehicleId: "veh-bmw-3-series-1",
-        slug: "bmw-3-series",
-        brand: "BMW",
-        model: "3 Series",
-        variant: "Executive Saloon",
-        year: 2021,
-        bodyType: "Luxury",
-        seats: 5,
-        bags: 3,
-        transmission: "Automatic",
-        fuel: "Petrol",
-        drivetrain: "RWD",
-        color: "Alpine White",
-        reg: "LER-7030 (DEMO)",
-        driverPolicy: "with_driver",
-        dailyPkr: null, // Demonstrates honest "Request quote" behavior when rate unverified
-        weeklyPkr: null,
-        monthlyPkr: null,
-        driverDailyPkr: 4500,
-        depositPkr: 75000,
-        mileageKm: 180,
-        featured: 1,
-        branchId: "br-lahore-bedian",
-        image: "/fleet/bmw-3-series.jpg",
-        extraImages: [
-          { url: "/sequences/video-01/frame-001.jpg", alt: "White BMW saloon featured in Malik’s storefront showcase (Demo visual)" },
-        ],
-        desc: "Chauffeur-driven luxury saloon for executive protocol, bridal arrivals, and diplomatic visits. Custom quote verified per itinerary.",
-      },
-      {
-        modelId: "mdl-kia-stonic",
-        vehicleId: "veh-kia-stonic-1",
-        slug: "kia-stonic-ex",
-        brand: "Kia",
-        model: "Stonic",
-        variant: "EX+ Crossover",
-        year: 2023,
-        bodyType: "SUV/4x4",
-        seats: 5,
-        bags: 3,
-        transmission: "Automatic",
-        fuel: "Petrol",
-        drivetrain: "FWD",
-        color: "Signal Red",
-        reg: "LEJ-3305 (DEMO)",
-        driverPolicy: "both",
-        dailyPkr: 10500,
-        weeklyPkr: 66000,
-        monthlyPkr: 240000,
-        driverDailyPkr: 2500,
-        depositPkr: 30000,
-        mileageKm: 220,
-        featured: 0,
-        branchId: "br-lahore-bedian",
-        image: "/fleet/kia-stonic-ex.svg",
-        extraImages: [],
-        desc: "Nimble urban crossover with elevated seating visibility, Apple CarPlay, and compact footprint for Lahore streets.",
-      },
-      {
-        modelId: "mdl-kia-sportage",
-        vehicleId: "veh-kia-sportage-1",
-        slug: "kia-sportage-awd",
-        brand: "Kia",
-        model: "Sportage",
-        variant: "AWD Panoramic",
-        year: 2023,
-        bodyType: "SUV/4x4",
-        seats: 5,
-        bags: 4,
-        transmission: "Automatic",
-        fuel: "Petrol",
-        drivetrain: "AWD",
-        color: "Sparkling Silver",
-        reg: "LEK-9012 (DEMO)",
-        driverPolicy: "both",
-        dailyPkr: 16500,
-        weeklyPkr: 105000,
-        monthlyPkr: 380000,
-        driverDailyPkr: 3000,
-        depositPkr: 45000,
-        mileageKm: 250,
-        featured: 0,
-        branchId: "br-lahore-bedian",
-        image: "/fleet/kia-sportage-awd.svg",
-        extraImages: [],
-        desc: "All-wheel-drive family SUV with panoramic sunroof and spacious cargo area — suited for northern Pakistan & motorway trips.",
-      },
-      {
-        modelId: "mdl-hyundai-tucson",
-        vehicleId: "veh-hyundai-tucson-1",
-        slug: "hyundai-tucson-awd",
-        brand: "Hyundai",
-        model: "Tucson",
-        variant: "Ultimate AWD",
-        year: 2024,
-        bodyType: "SUV/4x4",
-        seats: 5,
-        bags: 4,
-        transmission: "Automatic",
-        fuel: "Petrol",
-        drivetrain: "AWD",
-        color: "Shimmering Silver",
-        reg: "LEL-4478 (DEMO)",
-        driverPolicy: "both",
-        dailyPkr: 17000,
-        weeklyPkr: 108000,
-        monthlyPkr: 390000,
-        driverDailyPkr: 3000,
-        depositPkr: 45000,
-        mileageKm: 250,
-        featured: 0,
-        branchId: "br-islamabad-demo",
-        image: "/fleet/hyundai-tucson-awd.svg",
-        extraImages: [],
-        desc: "Refined 5-seat AWD crossover with ventilated comfort and hill-descent control for Murree, Nathia Gali, and Northern tours.",
-      },
-      {
-        modelId: "mdl-fortuner-sigma",
-        vehicleId: "veh-fortuner-sigma-1",
-        slug: "toyota-fortuner-sigma",
-        brand: "Toyota",
-        model: "Fortuner",
-        variant: "Sigma 4 (2.8L 4×4)",
-        year: 2023,
-        bodyType: "7-Seater/Family",
-        seats: 7,
-        bags: 5,
-        transmission: "Automatic",
-        fuel: "Diesel",
-        drivetrain: "4x4",
-        color: "Attitude Black",
-        reg: "LSA-1616 (DEMO)",
-        driverPolicy: "with_driver",
-        dailyPkr: 24000,
-        weeklyPkr: 155000,
-        monthlyPkr: 560000,
-        driverDailyPkr: 3500,
-        depositPkr: 65000,
-        mileageKm: 260,
-        featured: 1,
-        branchId: "br-lahore-bedian",
-        image: "/fleet/toyota-fortuner-sigma.jpg",
-        extraImages: [
-          { url: "/fleet/toyota-fortuner-dha.jpg", alt: "2023 Black Toyota Fortuner Sigma 4 full 3/4 view on DHA Lahore boulevard (Demo visual)" },
-          { url: "/sequences/video-01/frame-001.jpg", alt: "Black Toyota Fortuner in Malik’s Rent A Car showroom lineup (Demo visual)" },
-        ],
-        desc: "7-seater 4×4 diesel SUV commanding corporate roadshows, family weddings, and high-altitude northern expeditions.",
-      },
-      {
-        modelId: "mdl-hilux-revo",
-        vehicleId: "veh-hilux-revo-1",
-        slug: "toyota-hilux-revo",
-        brand: "Toyota",
-        model: "Hilux Revo",
-        variant: "Rocco 4×4 Double Cabin",
-        year: 2023,
-        bodyType: "SUV/4x4",
-        seats: 5,
-        bags: 6,
-        transmission: "Automatic",
-        fuel: "Diesel",
-        drivetrain: "4x4",
-        color: "Super White",
-        reg: "LEA-3423 (DEMO)",
-        driverPolicy: "with_driver",
-        dailyPkr: 22000,
-        weeklyPkr: 142000,
-        monthlyPkr: 510000,
-        driverDailyPkr: 3500,
-        depositPkr: 60000,
-        mileageKm: 260,
-        featured: 1,
-        branchId: "br-lahore-bedian",
-        image: "/fleet/toyota-hilux-revo.jpg",
-        extraImages: [
-          { url: "/sequences/video-01/frame-001.jpg", alt: "White Toyota Hilux pickup at Malik’s Rent A Car storefront (Demo visual)" },
-        ],
-        desc: "Rugged 4×4 double-cabin pickup built for site inspections, project logistics, Skardu/Hunza tours, and escort duty.",
-      },
-      {
-        modelId: "mdl-land-cruiser",
-        vehicleId: "veh-land-cruiser-1",
-        slug: "toyota-land-cruiser",
-        brand: "Toyota",
-        model: "Land Cruiser",
-        variant: "ZX / Prado Protocol 4×4",
-        year: 2022,
-        bodyType: "Luxury",
-        seats: 7,
-        bags: 6,
-        transmission: "Automatic",
-        fuel: "Petrol",
-        drivetrain: "4x4",
-        color: "Obsidian Black",
-        reg: "LEC-0099 (DEMO)",
-        driverPolicy: "with_driver",
-        dailyPkr: 48000,
-        weeklyPkr: 310000,
-        monthlyPkr: null,
-        driverDailyPkr: 4500,
-        depositPkr: 120000,
-        mileageKm: 220,
-        featured: 1,
-        branchId: "br-islamabad-demo",
-        image: "/fleet/toyota-land-cruiser.svg",
-        extraImages: [],
-        desc: "Flagship executive 4×4 protocol SUV available exclusively with senior uniformed chauffeur for VIP & corporate itineraries.",
-      },
-    ];
+  // 5. Insert all 20 fleet records cleanly
+  syncCatalog20(db);
 
-    const insertModel = tx.prepare(
-      `INSERT INTO vehicle_models (id, tenant_id, slug, brand, model, variant, body_type, seats, bags, transmission, fuel, ac, drivetrain, description, is_featured, is_demo)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, 1)`
-    );
-    const insertVehicle = tx.prepare(
-      `INSERT INTO fleet_vehicles (id, tenant_id, model_id, branch_id, model_year, color, registration_number, driver_policy, daily_mileage_km, minimum_rental_days, status, insurance_verified, is_demo)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 'active', 0, 1)`
-    );
-    const insertImage = tx.prepare(
-      `INSERT INTO vehicle_images (id, tenant_id, model_id, url, alt_text, sort_order, is_primary)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`
-    );
-    const insertRate = tx.prepare(
-      `INSERT INTO rates (id, tenant_id, vehicle_id, daily_pkr, weekly_pkr, monthly_pkr, driver_daily_pkr, security_deposit_pkr, extra_km_pkr, is_verified_rate)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 45, 0)`
-    );
-
-    for (const f of fleetSeed) {
-      insertModel.run(
-        f.modelId,
-        TENANT_ID,
-        f.slug,
-        f.brand,
-        f.model,
-        f.variant,
-        f.bodyType,
-        f.seats,
-        f.bags,
-        f.transmission,
-        f.fuel,
-        f.drivetrain,
-        f.desc,
-        f.featured
-      );
-      insertVehicle.run(
-        f.vehicleId,
-        TENANT_ID,
-        f.modelId,
-        f.branchId,
-        f.year,
-        f.color,
-        f.reg,
-        f.driverPolicy,
-        f.mileageKm
-      );
-      insertImage.run(
-        `img-${f.modelId}-0`,
-        TENANT_ID,
-        f.modelId,
-        f.image,
-        `${f.brand} ${f.model} ${f.variant} (Demo Fleet Card)`,
-        0,
-        1
-      );
-      f.extraImages.forEach((ex, idx) => {
-        insertImage.run(
-          `img-${f.modelId}-${idx + 1}`,
-          TENANT_ID,
-          f.modelId,
-          ex.url,
-          ex.alt,
-          idx + 1,
-          0
-        );
-      });
-      insertRate.run(
-        `rate-${f.vehicleId}`,
-        TENANT_ID,
-        f.vehicleId,
-        f.dailyPkr,
-        f.weeklyPkr,
-        f.monthlyPkr,
-        f.driverDailyPkr,
-        f.depositPkr
-      );
-    }
+  withImmediateTransaction((tx) => {
+    const custExists = tx
+      .prepare("SELECT COUNT(*) as cnt FROM customers WHERE id = 'cust-demo-1'")
+      .get() as { cnt: number };
+    if (custExists.cnt > 0) return;
 
     // 6. Demo Customers & Drivers
     tx.prepare(
@@ -810,7 +963,7 @@ export function ensureSeeded(): void {
       ).run(d.id, TENANT_ID, d.name, d.phone, d.city, d.status);
     }
 
-    // 7. Demo Bookings spanning recent months (so 3/4/5 month custom reports return rich truthful data)
+    // 7. Demo Bookings
     const demoBookings = [
       {
         id: "bkg-demo-1001",
@@ -823,10 +976,10 @@ export function ensureSeeded(): void {
         returnAt: "2026-12-06T10:00:00+05:00",
         driverMode: "with_driver",
         status: "confirmed",
-        sub: 25500,
+        sub: 28500,
         drvFee: 7500,
-        total: 33000,
-        dep: 10000,
+        total: 36000,
+        dep: 11200,
       },
       {
         id: "bkg-demo-1002",
@@ -976,7 +1129,7 @@ export function ensureSeeded(): void {
 
     tx.prepare(
       `INSERT INTO notifications (id, tenant_id, user_id, title, body, category)
-       VALUES (?, ?, 'usr-owner-1', 'Demo environment initialized', 'All sample fleet, bookings, and branch details are labeled DEMO until owner verification.', 'system')`
+       VALUES (?, ?, 'usr-owner-1', 'Demo environment initialized', 'All 20 sample fleet models, bookings, and branch details are labeled DEMO until owner verification.', 'system')`
     ).run("ntf-demo-1", TENANT_ID);
 
     tx.prepare(
@@ -986,7 +1139,7 @@ export function ensureSeeded(): void {
       "aud-demo-1",
       TENANT_ID,
       TENANT_ID,
-      JSON.stringify({ note: "Initial demo dataset seeded cleanly" })
+      JSON.stringify({ note: "20-vehicle demo dataset seeded cleanly" })
     );
   });
 }

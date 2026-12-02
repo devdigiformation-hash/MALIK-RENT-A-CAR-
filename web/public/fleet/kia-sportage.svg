@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <defs>
+    <radialGradient id="studioBg" cx="50%" cy="46%" r="65%">
+      <stop offset="0%" stop-color="#1E2534"/>
+      <stop offset="65%" stop-color="#10141D"/>
+      <stop offset="100%" stop-color="#0B0D12"/>
+    </radialGradient>
+    <linearGradient id="bodyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E2E8F0" stop-opacity="0.95"/>
+      <stop offset="48%" stop-color="#94A3B8" stop-opacity="0.82"/>
+      <stop offset="100%" stop-color="#334155" stop-opacity="0.9"/>
+    </linearGradient>
+    <linearGradient id="glassGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="55%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#090D16"/>
+    </linearGradient>
+    <radialGradient id="floorGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="rgba(229,9,32,0.22)"/>
+      <stop offset="60%" stop-color="rgba(0,0,0,0.65)"/>
+      <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#studioBg)"/>
+  <ellipse cx="400" cy="356" rx="310" ry="30" fill="url(#floorGlow)"/>
+  <path d="M266,136 L536,136" stroke="#CBD5E1" stroke-width="4" stroke-linecap="round"/>
+  <path d="M118,300 L124,242 L165,212 L228,150 Q262,138 320,138 L525,138 Q568,140 595,168 L642,208 L682,224 Q692,232 692,254 L692,300 L648,302 A50,50 0 0,0 548,302 L268,302 A50,50 0 0,0 168,302 Z" fill="url(#bodyGrad)" stroke="#E2E8F0" stroke-width="2.5"/>
+  <path d="M240,204 L274,154 L398,152 L398,204 Z M414,152 L530,154 L575,204 L414,204 Z" fill="url(#glassGrad)" stroke="#94A3B8" stroke-width="1.5"/>
+  <path d="M148,244 Q405,222 652,238" fill="none" stroke="#E50920" stroke-width="3" stroke-linecap="round"/>
+  <path d="M640,224 L678,224 L672,236 L634,234 Z" fill="#FFFFFF" fill-opacity="0.92"/>
+  <path d="M114,228 L138,226 L134,242 L114,242 Z" fill="#E50920"/>
+  <rect x="666" y="230" width="20" height="32" rx="4" fill="#F8FAFC" fill-opacity="0.85"/>
+  <circle cx="208" cy="304" r="40" fill="#090B10" stroke="#94A3B8" stroke-width="4"/>
+  <circle cx="208" cy="304" r="25" fill="#1E293B" stroke="#E2E8F0" stroke-width="2.5"/>
+  <circle cx="208" cy="304" r="9" fill="#E50920"/>
+  <circle cx="604" cy="304" r="40" fill="#090B10" stroke="#94A3B8" stroke-width="4"/>
+  <circle cx="604" cy="304" r="25" fill="#1E293B" stroke="#E2E8F0" stroke-width="2.5"/>
+  <circle cx="604" cy="304" r="9" fill="#E50920"/>
+  <text x="400" y="428" text-anchor="middle" fill="#F5F6F8" font-family="system-ui,sans-serif" font-size="18" font-weight="700">Kia Sportage</text>
+  <text x="400" y="452" text-anchor="middle" fill="#94A3B8" font-family="system-ui,sans-serif" font-size="12" font-weight="500">AWD Panoramic SUV • Studio Render (Demo)</text>
+</svg>

@@ -305,7 +305,7 @@ export function HomeClient({ vehicles, branches }: HomeClientProps) {
             href="/fleet"
             className="self-start md:self-auto inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-sm font-semibold text-white transition"
           >
-            View All {vehicles.length} Vehicles
+            View All Cars
             <ArrowRight className="w-4 h-4 text-[#E50920]" />
           </Link>
         </div>

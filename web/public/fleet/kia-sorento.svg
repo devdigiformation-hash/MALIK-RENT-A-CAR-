@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <defs>
+    <radialGradient id="studioBg" cx="50%" cy="46%" r="65%">
+      <stop offset="0%" stop-color="#1E2534"/>
+      <stop offset="65%" stop-color="#10141D"/>
+      <stop offset="100%" stop-color="#0B0D12"/>
+    </radialGradient>
+    <linearGradient id="bodyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F1F5F9" stop-opacity="0.95"/>
+      <stop offset="48%" stop-color="#94A3B8" stop-opacity="0.82"/>
+      <stop offset="100%" stop-color="#334155" stop-opacity="0.9"/>
+    </linearGradient>
+    <linearGradient id="glassGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="55%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#090D16"/>
+    </linearGradient>
+    <radialGradient id="floorGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="rgba(229,9,32,0.22)"/>
+      <stop offset="60%" stop-color="rgba(0,0,0,0.65)"/>
+      <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#studioBg)"/>
+  <ellipse cx="400" cy="356" rx="310" ry="30" fill="url(#floorGlow)"/>
+  <path d="M258,132 L552,132" stroke="#F8FAFC" stroke-width="5" stroke-linecap="round"/>
+  <path d="M108,298 L108,236 L142,216 L220,148 Q245,134 295,134 L545,134 Q572,134 590,152 L636,204 L684,218 Q696,225 696,246 L696,298 L658,302 A52,52 0 0,0 554,302 L262,302 A52,52 0 0,0 158,302 Z" fill="url(#bodyGrad)" stroke="#F1F5F9" stroke-width="2.5"/>
+  <path d="M232,202 L265,152 L405,150 L405,202 Z M422,150 L538,150 L578,200 L422,202 Z M592,158 L624,200 L592,200 Z" fill="url(#glassGrad)" stroke="#94A3B8" stroke-width="1.5"/>
+  <path d="M148,244 Q405,222 652,238" fill="none" stroke="#E50920" stroke-width="3" stroke-linecap="round"/>
+  <path d="M640,224 L678,224 L672,236 L634,234 Z" fill="#FFFFFF" fill-opacity="0.92"/>
+  <path d="M114,228 L138,226 L134,242 L114,242 Z" fill="#E50920"/>
+  <rect x="668" y="226" width="22" height="36" rx="4" fill="#F8FAFC" fill-opacity="0.9"/>
+  <circle cx="208" cy="304" r="44" fill="#090B10" stroke="#94A3B8" stroke-width="4"/>
+  <circle cx="208" cy="304" r="27" fill="#1E293B" stroke="#E2E8F0" stroke-width="2.5"/>
+  <circle cx="208" cy="304" r="9" fill="#E50920"/>
+  <circle cx="604" cy="304" r="44" fill="#090B10" stroke="#94A3B8" stroke-width="4"/>
+  <circle cx="604" cy="304" r="27" fill="#1E293B" stroke="#E2E8F0" stroke-width="2.5"/>
+  <circle cx="604" cy="304" r="9" fill="#E50920"/>
+  <text x="400" y="428" text-anchor="middle" fill="#F5F6F8" font-family="system-ui,sans-serif" font-size="18" font-weight="700">Kia Sorento</text>
+  <text x="400" y="452" text-anchor="middle" fill="#94A3B8" font-family="system-ui,sans-serif" font-size="12" font-weight="500">7-Seater 3.5L V6 SUV • Studio Render (Demo)</text>
+</svg>

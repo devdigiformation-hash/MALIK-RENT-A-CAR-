@@ -54,7 +54,7 @@ export function FleetCatalogClient({
   const [vehicles, setVehicles] = useState<FleetVehicleItem[]>(initialVehicles);
   const [loading, setLoading] = useState(false);
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
-  const [visibleCount, setVisibleCount] = useState(9);
+  const [visibleCount, setVisibleCount] = useState(20);
   const [selectedVehicle, setSelectedVehicle] =
     useState<FleetVehicleItem | null>(null);
 
