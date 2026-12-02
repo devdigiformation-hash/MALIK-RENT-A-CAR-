@@ -14,8 +14,10 @@ import {
   Search,
   ShieldCheck,
 } from "lucide-react";
+import { MotionConfig } from "framer-motion";
 import { SITE_CONFIG } from "@/lib/config";
 import type { FleetVehicleItem } from "@/lib/types";
+import { GlassCard } from "./GlassCard";
 import { PinnedStorySection } from "./PinnedStorySection";
 import { ScrollSequenceScene } from "./ScrollSequenceScene";
 import { VehicleBookingModal } from "./VehicleBookingModal";
@@ -82,12 +84,13 @@ export function HomeClient({ vehicles, branches }: HomeClientProps) {
         list = list.filter((v) => v.bodyType.toLowerCase() === cat);
       }
     }
-    // Prioritize vehicles with real photographic assets first
+    // Prioritize explicitly featured showcase vehicles (Corolla, BMW, Fortuner, Hilux Revo, Vigo, Land Cruiser)
     list.sort((a, b) => {
+      const featDiff = Number(b.isFeatured) - Number(a.isFeatured);
+      if (featDiff !== 0) return featDiff;
       const aReal = a.primaryImage.endsWith(".jpg") ? 1 : 0;
       const bReal = b.primaryImage.endsWith(".jpg") ? 1 : 0;
-      if (aReal !== bReal) return bReal - aReal;
-      return Number(b.isFeatured) - Number(a.isFeatured);
+      return bReal - aReal;
     });
     return list.slice(0, 6);
   }, [vehicles, activeCategory]);
@@ -103,6 +106,7 @@ export function HomeClient({ vehicles, branches }: HomeClientProps) {
   }
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="bg-[#0B0D12]">
       {/* VIDEO 01 — Full-bleed pinned Hero (NO duplicate logo in hero; text placed cleanly at bottom edge away from storefront sign & vehicles) */}
       <section aria-label="Malik’s Rent A Car Storefront Showcase">
@@ -232,41 +236,54 @@ export function HomeClient({ vehicles, branches }: HomeClientProps) {
           </button>
         </form>
 
-        {/* Morphic Glass Highlights Bento */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
-          {[
-            {
-              tag: "DHA & Lahore",
-              title: "Showroom & City Delivery",
-              desc: "Curated sedans, crossovers, and 4×4s positioned for DHA, Gulberg, and airport pickups.",
-            },
-            {
-              tag: "Chauffeur & Self-Drive",
-              title: "Flexible Driver Policy",
-              desc: "Filter effortlessly between uniformed male chauffeurs and verified self-drive units.",
-            },
-            {
-              tag: "Server-Verified",
-              title: "Zero Double-Booking",
-              desc: "Transactional SQL overlap locking protects every confirmed date window.",
-            },
-            {
-              tag: "PKR Transparency",
-              title: "Itemized Rate Plans",
-              desc: "Daily, weekly, and monthly PKR tariffs calculated upfront with clear mileage limits.",
-            },
-          ].map((card) => (
-            <div
-              key={card.title}
-              className="glass-card glass-card-hover rounded-3xl p-5 space-y-2"
-            >
-              <span className="glass-chip inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider text-[#FF6B7A]">
-                {card.tag}
-              </span>
-              <h3 className="text-sm font-bold text-white">{card.title}</h3>
-              <p className="text-xs text-[#A1A8B5] leading-relaxed">{card.desc}</p>
-            </div>
-          ))}
+        {/* Morphic Glass Highlights Bento with ambient liquid-glass orbs */}
+        <div className="relative mt-6">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-12 -left-10 w-64 h-64 rounded-full bg-[#E50920]/15 blur-3xl ambient-orb"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-10 right-4 w-72 h-72 rounded-full bg-slate-300/10 blur-3xl ambient-orb"
+          />
+          <div className="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[
+              {
+                tag: "DHA & Lahore",
+                title: "Showroom & City Delivery",
+                desc: "Curated sedans, crossovers, and 4×4s positioned for DHA, Gulberg, and airport pickups.",
+              },
+              {
+                tag: "Chauffeur & Self-Drive",
+                title: "Flexible Driver Policy",
+                desc: "Filter effortlessly between uniformed male chauffeurs and verified self-drive units.",
+              },
+              {
+                tag: "Server-Verified",
+                title: "Zero Double-Booking",
+                desc: "Transactional SQL overlap locking protects every confirmed date window.",
+              },
+              {
+                tag: "PKR Transparency",
+                title: "Itemized Rate Plans",
+                desc: "Daily, weekly, and monthly PKR tariffs calculated upfront with clear mileage limits.",
+              },
+            ].map((card, idx) => (
+              <GlassCard
+                key={card.title}
+                index={idx}
+                className="rounded-3xl p-5 space-y-2"
+              >
+                <span className="glass-chip inline-block self-start px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider text-[#FF6B7A]">
+                  {card.tag}
+                </span>
+                <h3 className="text-sm font-bold text-white mt-2">{card.title}</h3>
+                <p className="text-xs text-[#A1A8B5] leading-relaxed mt-1">
+                  {card.desc}
+                </p>
+              </GlassCard>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -335,9 +352,10 @@ export function HomeClient({ vehicles, branches }: HomeClientProps) {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredVehicles.map((v) => (
+            {filteredVehicles.map((v, idx) => (
               <VehicleCard
                 key={v.id}
+                index={idx}
                 vehicle={v}
                 onBook={(veh) => setSelectedVehicle(veh)}
               />
@@ -418,21 +436,24 @@ export function HomeClient({ vehicles, branches }: HomeClientProps) {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3">
-          {PROCESS_STEPS.map((s) => (
-            <div
+          {PROCESS_STEPS.map((s, idx) => (
+            <GlassCard
               key={s.step}
-              className="glass-card glass-card-hover rounded-2xl p-4 flex flex-col justify-between gap-3"
+              index={idx}
+              className="rounded-2xl p-4"
             >
-              <span className="font-mono text-xs font-bold text-[#E50920]">
-                {s.step}
-              </span>
-              <div>
-                <h3 className="text-sm font-bold text-white">{s.title}</h3>
-                <p className="text-xs text-[#A1A8B5] mt-1 leading-relaxed">
-                  {s.desc}
-                </p>
+              <div className="flex flex-col justify-between gap-3 h-full">
+                <span className="font-mono text-xs font-bold text-[#E50920]">
+                  {s.step}
+                </span>
+                <div>
+                  <h3 className="text-sm font-bold text-white">{s.title}</h3>
+                  <p className="text-xs text-[#A1A8B5] mt-1 leading-relaxed">
+                    {s.desc}
+                  </p>
+                </div>
               </div>
-            </div>
+            </GlassCard>
           ))}
         </div>
       </section>
@@ -440,59 +461,65 @@ export function HomeClient({ vehicles, branches }: HomeClientProps) {
       {/* Policies Summary + Corporate & Branch Verification Bento */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-20">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="glass-card glass-card-hover rounded-3xl p-6 space-y-4">
-            <div className="w-10 h-10 rounded-2xl bg-[#E50920]/15 border border-[#E50920]/30 flex items-center justify-center text-[#E50920]">
-              <FileCheck2 className="w-5 h-5" />
+          <GlassCard index={0} className="rounded-3xl p-6">
+            <div className="space-y-4">
+              <div className="w-10 h-10 rounded-2xl bg-[#E50920]/15 border border-[#E50920]/30 flex items-center justify-center text-[#E50920]">
+                <FileCheck2 className="w-5 h-5" />
+              </div>
+              <h3 className="text-lg font-bold text-white">
+                Clear Rental & Deposit Terms
+              </h3>
+              <p className="text-xs text-[#A1A8B5] leading-relaxed">
+                Daily mileage allowances, extra-km rates, fuel return expectations, and CNIC/license requirements are presented upfront prior to confirmation. Policy documents are draft templates pending owner legal review.
+              </p>
+              <Link
+                href="/rental-policy"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E50920] hover:underline"
+              >
+                Review Rental Policy <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
             </div>
-            <h3 className="text-lg font-bold text-white">
-              Clear Rental & Deposit Terms
-            </h3>
-            <p className="text-xs text-[#A1A8B5] leading-relaxed">
-              Daily mileage allowances, extra-km rates, fuel return expectations, and CNIC/license requirements are presented upfront prior to confirmation. Policy documents are draft templates pending owner legal review.
-            </p>
-            <Link
-              href="/rental-policy"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E50920] hover:underline"
-            >
-              Review Rental Policy <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
+          </GlassCard>
 
-          <div className="glass-card rounded-3xl p-6 space-y-4">
-            <div className="w-10 h-10 rounded-2xl bg-white/5 border border-white/15 flex items-center justify-center text-white">
-              <Building2 className="w-5 h-5" />
+          <GlassCard index={1} className="rounded-3xl p-6">
+            <div className="space-y-4">
+              <div className="w-10 h-10 rounded-2xl bg-white/5 border border-white/15 flex items-center justify-center text-white">
+                <Building2 className="w-5 h-5" />
+              </div>
+              <h3 className="text-lg font-bold text-white">
+                Corporate & Multi-Car Fleet Quotes
+              </h3>
+              <p className="text-xs text-[#A1A8B5] leading-relaxed">
+                Need multiple sedans, Hilux Revo escort units, or monthly executive leasing in Lahore or Islamabad? Submit a tailored multi-car quote directly to our operations inbox.
+              </p>
+              <Link
+                href="/contact?type=fleet_quote"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E50920] hover:underline"
+              >
+                Request Fleet Quote <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
             </div>
-            <h3 className="text-lg font-bold text-white">
-              Corporate & Multi-Car Fleet Quotes
-            </h3>
-            <p className="text-xs text-[#A1A8B5] leading-relaxed">
-              Need multiple sedans, Hilux Revo escort units, or monthly executive leasing in Lahore or Islamabad? Submit a tailored multi-car quote directly to our operations inbox.
-            </p>
-            <Link
-              href="/contact?type=fleet_quote"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E50920] hover:underline"
-            >
-              Request Fleet Quote <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
+          </GlassCard>
 
-          <div className="glass-card rounded-3xl p-6 space-y-4 border-amber-400/20">
-            <div className="w-10 h-10 rounded-2xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-300">
-              <KeyRound className="w-5 h-5" />
+          <GlassCard index={2} className="rounded-3xl p-6 border-amber-400/20">
+            <div className="space-y-4">
+              <div className="w-10 h-10 rounded-2xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-300">
+                <KeyRound className="w-5 h-5" />
+              </div>
+              <h3 className="text-lg font-bold text-white">
+                Branch & Verification Notice
+              </h3>
+              <p className="text-xs text-[#A1A8B5] leading-relaxed">
+                <strong className="text-white">{SITE_CONFIG.demoAddress}</strong> —{" "}
+                <span className="text-amber-300">{SITE_CONFIG.demoAddressNotice}</span>.{" "}
+                WhatsApp and email dispatch remain in safe demonstration mode until business credentials are verified.
+              </p>
+              <div className="flex items-center gap-2 text-xs text-emerald-300">
+                <ShieldCheck className="w-4 h-4 shrink-0" />
+                <span>Honest demo labeling enforced across all records</span>
+              </div>
             </div>
-            <h3 className="text-lg font-bold text-white">
-              Branch & Verification Notice
-            </h3>
-            <p className="text-xs text-[#A1A8B5] leading-relaxed">
-              <strong className="text-white">{SITE_CONFIG.demoAddress}</strong> —{" "}
-              <span className="text-amber-300">{SITE_CONFIG.demoAddressNotice}</span>.{" "}
-              WhatsApp and email dispatch remain in safe demonstration mode until business credentials are verified.
-            </p>
-            <div className="flex items-center gap-2 text-xs text-emerald-300">
-              <ShieldCheck className="w-4 h-4 shrink-0" />
-              <span>Honest demo labeling enforced across all records</span>
-            </div>
-          </div>
+          </GlassCard>
         </div>
       </section>
 
@@ -502,5 +529,6 @@ export function HomeClient({ vehicles, branches }: HomeClientProps) {
         onClose={() => setSelectedVehicle(null)}
       />
     </div>
+    </MotionConfig>
   );
 }

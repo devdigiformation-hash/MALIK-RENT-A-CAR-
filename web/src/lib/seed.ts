@@ -27,7 +27,10 @@ export function ensureSeeded(): void {
     }
 
     db.prepare(
-      "UPDATE vehicle_models SET is_featured = 0 WHERE id = 'mdl-alto-vxr'"
+      "UPDATE vehicle_models SET is_featured = 0 WHERE id IN ('mdl-alto-vxr', 'mdl-yaris-ativ', 'mdl-civic-rs', 'mdl-kia-sportage')"
+    ).run();
+    db.prepare(
+      "UPDATE vehicle_models SET is_featured = 1 WHERE id IN ('mdl-corolla-altis', 'mdl-bmw-3-series', 'mdl-fortuner-sigma', 'mdl-hilux-revo', 'mdl-vigo-4x4', 'mdl-land-cruiser')"
     ).run();
 
     const hasVigo = db
@@ -377,7 +380,7 @@ export function ensureSeeded(): void {
         driverDailyPkr: 2500,
         depositPkr: 22000,
         mileageKm: 220,
-        featured: 1,
+        featured: 0,
         branchId: "br-lahore-bedian",
         image: "/fleet/toyota-yaris-ativ.jpg",
         extraImages: [
@@ -437,7 +440,7 @@ export function ensureSeeded(): void {
         driverDailyPkr: 3000,
         depositPkr: 40000,
         mileageKm: 250,
-        featured: 1,
+        featured: 0,
         branchId: "br-lahore-bedian",
         image: "/fleet/honda-civic-rs.svg",
         extraImages: [],
@@ -555,7 +558,7 @@ export function ensureSeeded(): void {
         driverDailyPkr: 3000,
         depositPkr: 45000,
         mileageKm: 250,
-        featured: 1,
+        featured: 0,
         branchId: "br-lahore-bedian",
         image: "/fleet/kia-sportage-awd.svg",
         extraImages: [],
@@ -675,7 +678,7 @@ export function ensureSeeded(): void {
         driverDailyPkr: 4500,
         depositPkr: 120000,
         mileageKm: 220,
-        featured: 0,
+        featured: 1,
         branchId: "br-islamabad-demo",
         image: "/fleet/toyota-land-cruiser.svg",
         extraImages: [],

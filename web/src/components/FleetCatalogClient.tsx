@@ -371,9 +371,10 @@ export function FleetCatalogClient({
               : "flex flex-col gap-5"
           }
         >
-          {displayed.map((v) => (
+          {displayed.map((v, idx) => (
             <VehicleCard
               key={v.id}
+              index={idx}
               vehicle={v}
               viewMode={viewMode}
               onBook={(veh) => setSelectedVehicle(veh)}
