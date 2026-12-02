@@ -48,7 +48,7 @@ const FLEET_20: FleetSeedItem[] = [
     transmission: "Automatic",
     fuel: "Petrol",
     drivetrain: "4x4",
-    color: "Pearl White",
+    color: "Obsidian Black",
     reg: "LEC-0099 (DEMO)",
     driverPolicy: "with_driver",
     dailyPkr: 52000,
@@ -59,7 +59,7 @@ const FLEET_20: FleetSeedItem[] = [
     mileageKm: 220,
     featured: 1,
     branchId: "br-lahore-bedian",
-    image: "/fleet/toyota-land-cruiser.svg",
+    image: "/fleet/toyota-land-cruiser.jpg",
     extraImages: [],
     desc: "Flagship executive 4×4 protocol SUV available with senior uniformed chauffeur for VIP delegations, weddings, and corporate itineraries.",
   },
@@ -135,7 +135,7 @@ const FLEET_20: FleetSeedItem[] = [
     transmission: "Automatic",
     fuel: "Diesel",
     drivetrain: "4x4",
-    color: "Attitude Black",
+    color: "Super White",
     reg: "LEV-4410 (DEMO)",
     driverPolicy: "with_driver",
     dailyPkr: 19500,
@@ -146,9 +146,9 @@ const FLEET_20: FleetSeedItem[] = [
     mileageKm: 240,
     featured: 1,
     branchId: "br-lahore-bedian",
-    image: "/fleet/toyota-hilux-vigo.svg",
+    image: "/fleet/toyota-hilux-vigo.jpg",
     extraImages: [],
-    desc: "Dependable black 4×4 Hilux Vigo double-cabin pickup suited for highway escorts, field engineering, and intercity travel.",
+    desc: "Clean white 4×4 Hilux Vigo double-cabin pickup parked at Malik’s showroom—built for highway escorts, field engineering, and intercity travel.",
   },
   {
     modelId: "mdl-corolla-altis",
@@ -756,6 +756,18 @@ export function ensureSeeded(): void {
     } else {
       db.prepare(
         "UPDATE vehicle_images SET url = '/fleet/toyota-fortuner-sigma.jpg' WHERE model_id = 'mdl-fortuner-sigma' AND is_primary = 1"
+      ).run();
+      db.prepare(
+        "UPDATE vehicle_images SET url = '/fleet/toyota-land-cruiser.jpg' WHERE model_id = 'mdl-land-cruiser' AND is_primary = 1"
+      ).run();
+      db.prepare(
+        "UPDATE fleet_vehicles SET color = 'Obsidian Black' WHERE id = 'veh-land-cruiser-1'"
+      ).run();
+      db.prepare(
+        "UPDATE vehicle_images SET url = '/fleet/toyota-hilux-vigo.jpg' WHERE model_id = 'mdl-vigo-4x4' AND is_primary = 1"
+      ).run();
+      db.prepare(
+        "UPDATE fleet_vehicles SET color = 'Super White' WHERE id = 'veh-vigo-4x4-1'"
       ).run();
     }
     return;

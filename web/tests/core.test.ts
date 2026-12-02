@@ -186,6 +186,10 @@ describe("Malik's Rent A Car Core Domain & API Logic", () => {
 
     const lc = fleet.find((v) => v.slug === "toyota-land-cruiser");
     expect(lc?.isFeatured).toBe(true);
-    expect(lc?.primaryImage).toBe("/fleet/toyota-land-cruiser.svg");
+    expect(lc?.primaryImage).toBe("/fleet/toyota-land-cruiser.jpg");
+
+    const vigo = fleet.find((v) => v.slug === "toyota-hilux-vigo");
+    expect(vigo?.isFeatured).toBe(true);
+    expect(vigo?.primaryImage).toBe("/fleet/toyota-hilux-vigo.jpg");
   });
 });
