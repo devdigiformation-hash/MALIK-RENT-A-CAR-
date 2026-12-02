@@ -74,7 +74,7 @@ export function Navbar() {
             </div>
             <div className="hidden sm:flex flex-col leading-tight">
               <span className="text-sm font-bold tracking-tight text-white">
-                Malik’s <span className="text-[#E50920]">Rent A Car</span>
+                Malik <span className="text-[#E50920]">Umar</span>
               </span>
               <span className="text-[10px] text-[#A1A8B5] tracking-wide">
                 Lahore • Demo Build
@@ -215,7 +215,7 @@ export function Navbar() {
                   className="w-9 h-9 rounded-lg object-cover border border-white/10"
                 />
                 <div>
-                  <p className="text-sm font-bold text-white">Malik’s Rent A Car</p>
+                  <p className="text-sm font-bold text-white">Malik Umar</p>
                   <p className="text-[11px] text-[#A1A8B5]">{SITE_CONFIG.slogan}</p>
                 </div>
               </div>
