@@ -461,6 +461,9 @@ export function ensureSeeded(): void {
         "UPDATE fleet_vehicles SET color = 'Super White' WHERE id = 'veh-vigo-4x4-1'"
       ).run();
     }
+    db.prepare(
+      "UPDATE users SET full_name = 'MALIK UMER (Demo Owner)' WHERE id = 'usr-owner-1' AND full_name != 'MALIK UMER (Demo Owner)'"
+    ).run();
     return;
   }
 
@@ -529,7 +532,7 @@ export function ensureSeeded(): void {
       {
         id: "usr-owner-1",
         role: "owner",
-        name: "Tariq Malik (Demo Owner)",
+        name: "MALIK UMER (Demo Owner)",
         email: "owner@maliksrentacar.example",
         phone: "+92-300-0000101",
         pass: "MaliksOwner!2026",

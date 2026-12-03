@@ -124,7 +124,9 @@ export function Navbar() {
                     className="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium bg-white/5 hover:bg-white/10 border border-white/10 text-white transition"
                   >
                     <User className="w-3.5 h-3.5 text-[#E50920]" />
-                    <span className="max-w-[120px] truncate">{user.fullName.split(" ")[0]}</span>
+                    <span className="max-w-[150px] truncate">
+                      {user.fullName.replace(/\s*\(Demo.*\)$/i, "").trim()}
+                    </span>
                   </button>
                   {menuOpen && (
                     <div className="absolute right-0 mt-2 w-56 glass-panel rounded-2xl p-2 shadow-2xl border border-white/15">
